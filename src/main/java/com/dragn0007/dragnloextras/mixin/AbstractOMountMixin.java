@@ -91,24 +91,4 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     public void setBaby(boolean p_146756_) {
         this.setAge(p_146756_ ? -ScrapsExtrasCommonConfig.LARGE_GROWTH_TIME.get() : 0);
     }
-
-    @Inject(method = "finalizeSpawnChildFromBreeding", at = @At("HEAD"), cancellable = true)
-    public void gestate(ServerLevel pLevel, Animal pAnimal, AgeableMob pBaby, CallbackInfo ci) {
-//        if (this.isFemale() && ScrapsExtrasCommonConfig.GESTATION.get()) {
-//            livestockOverhaulScraps$pregnantTick = ScrapsExtrasCommonConfig.GESTATION_TICK.get();
-//            ci.cancel();
-//        } else
-            if (pAnimal instanceof AbstractOMount partner) {
-            if (LivestockOverhaulCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-                if (this.isMale()) this.setAge(LivestockOverhaulCommonConfig.MALE_COOLDOWN.get());
-                else this.setAge(LivestockOverhaulCommonConfig.FEMALE_COOLDOWN.get());
-
-                if (partner.isMale()) partner.setAge(LivestockOverhaulCommonConfig.MALE_COOLDOWN.get());
-                else partner.setAge(LivestockOverhaulCommonConfig.FEMALE_COOLDOWN.get());
-            } else {
-                this.setAge(LivestockOverhaulCommonConfig.FEMALE_COOLDOWN.get());
-                partner.setAge(LivestockOverhaulCommonConfig.FEMALE_COOLDOWN.get());
-            }
-        }
-    }
 }

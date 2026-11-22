@@ -70,6 +70,7 @@ import javax.annotation.Nullable;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
+import java.util.UUID;
 
 @Mixin(OHorse.class)
 public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabilityInterface, ITraitByBreedTypeHolder, IHungerHolder, ISleepAsLeaderHolder, ISickModHolder, IPregnancyHolder, IAgeHolder {
@@ -930,9 +931,7 @@ public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabil
         }
 
         CompoundTag nbt = this.getPersistentData();
-        if (!nbt.getBoolean("loextras_initialized") || !nbt.contains("loextras_initialized")) {
-            nbt.putBoolean("loextras_initialized", true);
-        }
+        nbt.putUUID("current_partner", ageableMob.getUUID());
 
         this.setOffspringAttributes(ageableMob, foal);
         return foal;
@@ -966,13 +965,29 @@ public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabil
 
     @Unique
     private void spawnGestationChildFromBreeding() {
-        Animal parent = this;
-        AgeableMob baby = parent.getBreedOffspring((ServerLevel) this.level(), parent);
-        baby.setBaby(true);
-        baby.moveTo(this.getX(), this.getY(), this.getZ());
-        this.level().addFreshEntity(baby);
-        CompoundTag nbt = baby.getPersistentData();
-        nbt.putBoolean("spawned_from_pregnancy", true);
+        CompoundTag nbt = this.getPersistentData();
+        if (this.level() instanceof ServerLevel serverLevel && nbt.hasUUID("current_partner")) {
+            UUID partnerUUID = nbt.getUUID("current_partner");
+            Entity entity = serverLevel.getEntity(partnerUUID);
+
+            if (entity instanceof Animal parent) {
+                AgeableMob baby = parent.getBreedOffspring((ServerLevel) this.level(), parent);
+                CompoundTag babyNBT = baby.getPersistentData();
+                baby.setBaby(true);
+                baby.moveTo(this.getX(), this.getY(), this.getZ());
+                this.level().addFreshEntity(baby);
+                babyNBT.putBoolean("spawned_from_pregnancy", true);
+            }
+        } else {
+            //revert back to just making a baby from the mom's DNA if the dad can't be found (lesbian win)
+            AgeableMob baby = this.getBreedOffspring((ServerLevel) this.level(), this);
+            CompoundTag babyNBT = baby.getPersistentData();
+            baby.setBaby(true);
+            baby.moveTo(this.getX(), this.getY(), this.getZ());
+            this.level().addFreshEntity(baby);
+            babyNBT.putBoolean("spawned_from_pregnancy", true);
+        }
+
         this.level().playSound(null, this, SoundEvents.BEEHIVE_EXIT, SoundSource.NEUTRAL, 1.0F, Mth.randomBetween(this.level().random, 0.8F, 1.2F));
         this.livestockOverhaulScraps$pregnantTick = 0;
         this.setPregnantTick(0);
