@@ -1,5 +1,6 @@
 package com.dragn0007.dragnloextras.entity.butchering;
 
+import com.dragn0007.dragnloextras.util.SETags;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -37,18 +38,13 @@ public class Corpse extends Mob implements GeoEntity {
 	}
 
 	@Override
-	protected void registerGoals() {
-	}
+	protected void registerGoals() {}
 
 	@Override
-	public boolean isPushable() {
-		return true;
-	}
+	public boolean isPushable() {return true;}
 
 	@Override
-	public boolean canBeLeashed(Player p_21418_) {
-		return true;
-	}
+	public boolean canBeLeashed(Player p_21418_) {return true;}
 
 	@Override
 	public boolean removeWhenFarAway(double p_27598_) {
@@ -64,9 +60,7 @@ public class Corpse extends Mob implements GeoEntity {
 		if (this.decomposeTimer >= ScrapsExtrasCommonConfig.CORPSE_DECOMP_TIMER.get()) {
 			this.kill();
 			this.remove(RemovalReason.DISCARDED);
-			if (this.level().isClientSide) {
-				this.remove(RemovalReason.DISCARDED);
-			}
+			if (this.level().isClientSide) this.remove(RemovalReason.DISCARDED);
 		}
 
 		if (this.isLeashed() && this.getLeashHolder() != null) {
@@ -111,7 +105,7 @@ public class Corpse extends Mob implements GeoEntity {
 		ItemStack itemStack = player.getItemInHand(hand);
 		Item item = itemStack.getItem();
 
-		if (itemStack.is(ItemTags.AXES) && player.isShiftKeyDown()) {
+		if (itemStack.is(SETags.Items.BUTCHERING_TOOLS) && player.isShiftKeyDown()) {
 			ButcherStage stage = ButcherStage.values()[this.getButcherStage()];
 			ButcherStage nextStage = stage.next();
 			this.setButcherStage(nextStage.ordinal());
@@ -129,8 +123,7 @@ public class Corpse extends Mob implements GeoEntity {
         return InteractionResult.sidedSuccess(this.level().isClientSide);
     }
 
-	public void dropButcheredItems() {
-	}
+	public void dropButcheredItems() {}
 
 	public enum ButcherStage {
 		NONE, //default
@@ -140,45 +133,24 @@ public class Corpse extends Mob implements GeoEntity {
 		BACK_LEFT, //removed back leg
 		BACK_RIGHT, //removed back leg
 		BODY; //removed all (processed body)
-
-		public ButcherStage next() {
-			return ButcherStage.values()[(this.ordinal() + 1) % ButcherStage.values().length];
-		}
+		public ButcherStage next() {return ButcherStage.values()[(this.ordinal() + 1) % ButcherStage.values().length];}
 	}
 
-	public boolean isGreatQuality() {
-		return this.getQuality() > 25 && this.getQuality() <= 50;
-	}
-	public boolean isFantasticQuality() {
-		return this.getQuality() > 50 && this.getQuality() <= 75;
-	}
-	public boolean isExquisiteQuality() {
-		return this.getQuality() > 75 && this.getQuality() <= 100;
-	}
+	public boolean isGreatQuality() {return this.getQuality() > 25 && this.getQuality() <= 50;}
+	public boolean isFantasticQuality() {return this.getQuality() > 50 && this.getQuality() <= 75;}
+	public boolean isExquisiteQuality() {return this.getQuality() > 75 && this.getQuality() <= 100;}
 
 	public static final EntityDataAccessor<Integer> BUTCHER_STAGE = SynchedEntityData.defineId(Corpse.class, EntityDataSerializers.INT);
-	public int getButcherStage() {
-		return this.entityData.get(BUTCHER_STAGE);
-	}
-	public void setButcherStage(int pose) {
-		this.entityData.set(BUTCHER_STAGE, pose);
-	}
+	public int getButcherStage() {return this.entityData.get(BUTCHER_STAGE);}
+	public void setButcherStage(int pose) {this.entityData.set(BUTCHER_STAGE, pose);}
 
 	public static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(Corpse.class, EntityDataSerializers.INT);
-	public int getVariant() {
-		return this.entityData.get(VARIANT);
-	}
-	public void setVariant(int variant) {
-		this.entityData.set(VARIANT, variant);
-	}
+	public int getVariant() {return this.entityData.get(VARIANT);}
+	public void setVariant(int variant) {this.entityData.set(VARIANT, variant);}
 
 	public static final EntityDataAccessor<Integer> QUALITY = SynchedEntityData.defineId(Corpse.class, EntityDataSerializers.INT);
-	public int getQuality() {
-		return this.entityData.get(QUALITY);
-	}
-	public void setQuality(int i) {
-		this.entityData.set(QUALITY, i);
-	}
+	public int getQuality() {return this.entityData.get(QUALITY);}
+	public void setQuality(int i) {this.entityData.set(QUALITY, i);}
 
 	@Override
 	public void defineSynchedData() {
@@ -191,18 +163,10 @@ public class Corpse extends Mob implements GeoEntity {
 	@Override
 	public void readAdditionalSaveData(CompoundTag tag) {
 		super.readAdditionalSaveData(tag);
-		if (tag.contains("ButcherStage")) {
-			this.setButcherStage(tag.getInt("ButcherStage"));
-		}
-		if (tag.contains("Variant")) {
-			this.setVariant(tag.getInt("Variant"));
-		}
-		if(tag.contains("Quality")) {
-			this.setQuality(tag.getInt("Quality"));
-		}
-		if (tag.contains("DecomposeTime")) {
-			this.decomposeTimer = tag.getInt("DecomposeTime");
-		}
+		if (tag.contains("ButcherStage")) {this.setButcherStage(tag.getInt("ButcherStage"));}
+		if (tag.contains("Variant")) {this.setVariant(tag.getInt("Variant"));}
+		if(tag.contains("Quality")) {this.setQuality(tag.getInt("Quality"));}
+		if (tag.contains("DecomposeTime")) {this.decomposeTimer = tag.getInt("DecomposeTime");}
 	}
 
 	@Override

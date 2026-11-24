@@ -18,6 +18,7 @@ import java.util.Set;
 public class SETags {
 
     public static class Items {
+        public static final TagKey<Item> BUTCHERING_TOOLS = forgeTag("butchering_tools");
         public static final TagKey<Item> GRAINS = forgeTag("grains");
         public static final TagKey<Item> GRAIN_FEED = tag("grain_feed");
         public static final TagKey<Item> HEARTY_GRAIN_FEED = tag("hearty_grain_feed");
