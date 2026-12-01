@@ -1,16 +1,5 @@
 package com.dragn0007.dragnloextras.compat.jade.pregnancy;
 
-import com.dragn0007.dragnlivestock.LivestockOverhaul;
-import com.dragn0007.dragnloextras.util.SETags;
-import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
-import com.dragn0007.dragnloextras.util.impls.IPregnancyHolder;
-import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
-import snownee.jade.api.EntityAccessor;
-import snownee.jade.api.IEntityComponentProvider;
-import snownee.jade.api.ITooltip;
-import snownee.jade.api.config.IPluginConfig;
-
 //public class HorsePregnancyTooltip implements IEntityComponentProvider {
 //    public HorsePregnancyTooltip() {}
 //

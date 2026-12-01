@@ -23,7 +23,6 @@ import com.dragn0007.dragnloextras.items.SEItems;
 import com.dragn0007.dragnloextras.network.*;
 import com.dragn0007.dragnloextras.util.SETags;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
-import com.dragn0007.dragnloextras.util.impls.IPregnancyHolder;
 import com.dragn0007.dragnloextras.util.impls.ISleepAsLeaderHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
