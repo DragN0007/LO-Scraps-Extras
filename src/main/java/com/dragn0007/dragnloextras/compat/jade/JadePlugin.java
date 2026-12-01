@@ -17,7 +17,7 @@ public class JadePlugin implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerEntityComponent(new CorpseDespawnTooltip(), Corpse.class);
-        registration.registerEntityComponent(new HorsePregnancyTooltip(), OHorse.class);
+//        registration.registerEntityComponent(new HorsePregnancyTooltip(), OHorse.class);
 
         registration.registerBlockComponent(new TroughTooltipProvider(), FeedTroughBlock.class);
         registration.registerBlockComponent(new BowlTooltipProvider(), FeedBowlBlock.class);

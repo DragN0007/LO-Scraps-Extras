@@ -937,62 +937,62 @@ public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabil
         return foal;
     }
 
-    @Inject(method = "aiStep", at = @At("HEAD"))
-    protected void aiStep(CallbackInfo ci) {
-        if (!this.level().isClientSide) {
-            if (ScrapsExtrasCommonConfig.GESTATION.get()) {
-                if (this.livestockOverhaulScraps$pregnantTick > 0) {
-                    livestockOverhaulScraps$pregnantTick--;
-                    this.setPregnantTick(livestockOverhaulScraps$pregnantTick);
-                    if (this.livestockOverhaulScraps$pregnantTick <= 0) {
-                        this.spawnGestationChildFromBreeding();
-                    }
-                }
-            }
-        }
-    }
-
-    @Override
-    public void spawnChildFromBreeding(ServerLevel p_27564_, Animal p_27565_) {
-        if (LivestockOverhaulCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
-            if (this.isFemale()) {
-                this.livestockOverhaulScraps$pregnantTick = ScrapsExtrasCommonConfig.LARGE_GESTATION_TIME.get();
-                this.setPregnantTick(ScrapsExtrasCommonConfig.LARGE_GESTATION_TIME.get());
-                this.setPregnant(true);
-            }
-        }
-    }
-
-    @Unique
-    private void spawnGestationChildFromBreeding() {
-        CompoundTag nbt = this.getPersistentData();
-        if (this.level() instanceof ServerLevel serverLevel && nbt.hasUUID("current_partner")) {
-            UUID partnerUUID = nbt.getUUID("current_partner");
-            Entity entity = serverLevel.getEntity(partnerUUID);
-
-            if (entity instanceof Animal parent) {
-                AgeableMob baby = parent.getBreedOffspring((ServerLevel) this.level(), parent);
-                CompoundTag babyNBT = baby.getPersistentData();
-                baby.setBaby(true);
-                baby.moveTo(this.getX(), this.getY(), this.getZ());
-                this.level().addFreshEntity(baby);
-                babyNBT.putBoolean("spawned_from_pregnancy", true);
-            }
-        } else {
-            //revert back to just making a baby from the mom's DNA if the dad can't be found (lesbian win)
-            AgeableMob baby = this.getBreedOffspring((ServerLevel) this.level(), this);
-            CompoundTag babyNBT = baby.getPersistentData();
-            baby.setBaby(true);
-            baby.moveTo(this.getX(), this.getY(), this.getZ());
-            this.level().addFreshEntity(baby);
-            babyNBT.putBoolean("spawned_from_pregnancy", true);
-        }
-
-        this.level().playSound(null, this, SoundEvents.BEEHIVE_EXIT, SoundSource.NEUTRAL, 1.0F, Mth.randomBetween(this.level().random, 0.8F, 1.2F));
-        this.livestockOverhaulScraps$pregnantTick = 0;
-        this.setPregnantTick(0);
-        this.setPregnant(false);
-    }
+//    @Inject(method = "aiStep", at = @At("HEAD"))
+//    protected void aiStep(CallbackInfo ci) {
+//        if (!this.level().isClientSide) {
+//            if (ScrapsExtrasCommonConfig.GESTATION.get()) {
+//                if (this.livestockOverhaulScraps$pregnantTick > 0) {
+//                    livestockOverhaulScraps$pregnantTick--;
+//                    this.setPregnantTick(livestockOverhaulScraps$pregnantTick);
+//                    if (this.livestockOverhaulScraps$pregnantTick <= 0) {
+//                        this.spawnGestationChildFromBreeding();
+//                    }
+//                }
+//            }
+//        }
+//    }
+//
+//    @Override
+//    public void spawnChildFromBreeding(ServerLevel p_27564_, Animal p_27565_) {
+//        if (LivestockOverhaulCommonConfig.GENDERS_AFFECT_BREEDING.get()) {
+//            if (this.isFemale()) {
+//                this.livestockOverhaulScraps$pregnantTick = ScrapsExtrasCommonConfig.LARGE_GESTATION_TIME.get();
+//                this.setPregnantTick(ScrapsExtrasCommonConfig.LARGE_GESTATION_TIME.get());
+//                this.setPregnant(true);
+//            }
+//        }
+//    }
+//
+//    @Unique
+//    private void spawnGestationChildFromBreeding() {
+//        CompoundTag nbt = this.getPersistentData();
+//        if (this.level() instanceof ServerLevel serverLevel && nbt.hasUUID("current_partner")) {
+//            UUID partnerUUID = nbt.getUUID("current_partner");
+//            Entity entity = serverLevel.getEntity(partnerUUID);
+//
+//            if (entity instanceof Animal parent) {
+//                AgeableMob baby = parent.getBreedOffspring((ServerLevel) this.level(), parent);
+//                CompoundTag babyNBT = baby.getPersistentData();
+//                baby.setBaby(true);
+//                baby.moveTo(this.getX(), this.getY(), this.getZ());
+//                this.level().addFreshEntity(baby);
+//                babyNBT.putBoolean("spawned_from_pregnancy", true);
+//            }
+//        } else {
+//            //revert back to just making a baby from the mom's DNA if the dad can't be found (lesbian win)
+//            AgeableMob baby = this.getBreedOffspring((ServerLevel) this.level(), this);
+//            CompoundTag babyNBT = baby.getPersistentData();
+//            baby.setBaby(true);
+//            baby.moveTo(this.getX(), this.getY(), this.getZ());
+//            this.level().addFreshEntity(baby);
+//            babyNBT.putBoolean("spawned_from_pregnancy", true);
+//        }
+//
+//        this.level().playSound(null, this, SoundEvents.BEEHIVE_EXIT, SoundSource.NEUTRAL, 1.0F, Mth.randomBetween(this.level().random, 0.8F, 1.2F));
+//        this.livestockOverhaulScraps$pregnantTick = 0;
+//        this.setPregnantTick(0);
+//        this.setPregnant(false);
+//    }
 
     /**
      * @author

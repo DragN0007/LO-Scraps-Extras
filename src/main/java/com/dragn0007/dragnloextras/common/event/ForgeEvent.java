@@ -304,22 +304,22 @@ public class ForgeEvent {
                 }
 
                 //pregnancy
-                if (ScrapsExtrasCommonConfig.GESTATION.get()) {
-                    if (animal instanceof IPregnancyHolder holder) {
-                        int gestationTime = holder.livestockOverhaulScraps$pregnantTick();
-                        if (gestationTime > 0) {
-                            int timeUntilBirth = 0;
-                            if (animal.getType().is(SETags.Entity_Types.LARGE_ANIMAL))
-                                timeUntilBirth = ScrapsExtrasCommonConfig.LARGE_GESTATION_TIME.get() - gestationTime;
-                            if (animal.getType().is(SETags.Entity_Types.MEDIUM_ANIMAL))
-                                timeUntilBirth = ScrapsExtrasCommonConfig.MEDIUM_GESTATION_TIME.get() - gestationTime;
-                            if (animal.getType().is(SETags.Entity_Types.SMALL_ANIMAL))
-                                timeUntilBirth = ScrapsExtrasCommonConfig.SMALL_GESTATION_TIME.get() - gestationTime;
-                            int timeUntilBirthSeconds = timeUntilBirth / 20;
-                            player.sendSystemMessage(Component.literal("Gestation Time Left: " + timeUntilBirthSeconds + "s"));
-                        }
-                    }
-                }
+//                if (ScrapsExtrasCommonConfig.GESTATION.get()) {
+//                    if (animal instanceof IPregnancyHolder holder) {
+//                        int gestationTime = holder.livestockOverhaulScraps$pregnantTick();
+//                        if (gestationTime > 0) {
+//                            int timeUntilBirth = 0;
+//                            if (animal.getType().is(SETags.Entity_Types.LARGE_ANIMAL))
+//                                timeUntilBirth = ScrapsExtrasCommonConfig.LARGE_GESTATION_TIME.get() - gestationTime;
+//                            if (animal.getType().is(SETags.Entity_Types.MEDIUM_ANIMAL))
+//                                timeUntilBirth = ScrapsExtrasCommonConfig.MEDIUM_GESTATION_TIME.get() - gestationTime;
+//                            if (animal.getType().is(SETags.Entity_Types.SMALL_ANIMAL))
+//                                timeUntilBirth = ScrapsExtrasCommonConfig.SMALL_GESTATION_TIME.get() - gestationTime;
+//                            int timeUntilBirthSeconds = timeUntilBirth / 20;
+//                            player.sendSystemMessage(Component.literal("Gestation Time Left: " + timeUntilBirthSeconds + "s"));
+//                        }
+//                    }
+//                }
 
 //                //hunger
                 if (ScrapsExtrasCommonConfig.FEEDING_SYSTEM.get()) {
