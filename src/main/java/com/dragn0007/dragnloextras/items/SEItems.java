@@ -26,8 +26,7 @@ public class SEItems {
     public static final RegistryObject<Item> HORSE_MANNEQUIN = ITEMS.register("horse_mannequin",
             () -> new ForgeSpawnEggItem(SEEntityTypes.HORSE_MANNEQUIN_ENTITY, 0x00FFFFFF, 0x00FFFFFF, new Item.Properties().stacksTo(64)));
 
-    public static final RegistryObject<Item> STETHOSCOPE = ITEMS.register("stethoscope",
-            () -> new StethoscopeItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> STETHOSCOPE = ITEMS.register("stethoscope", StethoscopeItem::new);
     public static final RegistryObject<Item> ANTIBIOTIC_INJECTION = ITEMS.register("antibiotic_injection",
             () -> new AntibioticInjectionItem(new Item.Properties().stacksTo(16)));
     public static final RegistryObject<Item> ANTIBIOTIC_OINTMENT = ITEMS.register("antibiotic_ointment",
@@ -45,12 +44,8 @@ public class SEItems {
     public static final RegistryObject<Item> VETERINARY_BANDAGE = ITEMS.register("veterinary_bandage",
             () -> new BandageItem(new Item.Properties().stacksTo(16)));
 
-    public static final RegistryObject<Item> BRUSH = ITEMS.register("brush",
-            () -> new BrushItem(new Item.Properties().stacksTo(1)));
-//    public static final RegistryObject<Item> COMB = ITEMS.register("comb",
-//            () -> new CombItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> HOOF_PICK = ITEMS.register("hoof_pick",
-            () -> new HoofPickItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> BRUSH = ITEMS.register("brush", BrushItem::new);
+    public static final RegistryObject<Item> HOOF_PICK = ITEMS.register("hoof_pick", HoofPickItem::new);
 
     public static final RegistryObject<Item> GRAIN_FEED = ITEMS.register("grain_feed",
             () -> new GrainItem(new Item.Properties().stacksTo(64)));

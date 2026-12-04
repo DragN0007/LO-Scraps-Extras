@@ -1,7 +1,7 @@
 package com.dragn0007.dragnloextras.mixin;
 
 import com.dragn0007.dragnlivestock.entities.EntityTypes;
-import com.dragn0007.dragnlivestock.entities.camel.CamelBreed;
+import com.dragn0007.dragnlivestock.entities.camel.CamelBreeds;
 import com.dragn0007.dragnlivestock.entities.camel.OCamel;
 import com.dragn0007.dragnlivestock.entities.camel.OCamelBodyLayer;
 import com.dragn0007.dragnlivestock.entities.camel.OCamelModel;
@@ -582,7 +582,7 @@ public abstract class OCamelMixin extends AbstractOMount implements DirtyCapabil
             } else if (breedChance < (100 - LivestockOverhaulCommonConfig.BREED_CHANCE.get())) {
                 breed = partnerCamel.getBreed();
             } else {
-                breed = this.random.nextInt(CamelBreed.Breed.values().length);
+                breed = this.random.nextInt(CamelBreeds.values().length);
             }
             partnerCamel.setBreed(breed);
 

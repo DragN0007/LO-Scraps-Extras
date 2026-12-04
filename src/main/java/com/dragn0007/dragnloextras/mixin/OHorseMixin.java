@@ -3,7 +3,7 @@ package com.dragn0007.dragnloextras.mixin;
 import com.dragn0007.dragnlivestock.entities.EntityTypes;
 import com.dragn0007.dragnlivestock.entities.ai.HorseFollowHerdLeaderGoal;
 import com.dragn0007.dragnlivestock.entities.donkey.ODonkey;
-import com.dragn0007.dragnlivestock.entities.horse.HorseBreed;
+import com.dragn0007.dragnlivestock.entities.horse.HorseBreeds;
 import com.dragn0007.dragnlivestock.entities.horse.OHorse;
 import com.dragn0007.dragnlivestock.entities.horse.OHorseModel;
 import com.dragn0007.dragnlivestock.entities.unicorn.Unicorn;
@@ -811,7 +811,7 @@ public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabil
                     int randomIndex = new Random().nextInt(breeds.length);
                     breed = (breeds[randomIndex]);
                 } else {
-                    breed = this.random.nextInt(HorseBreed.values().length);
+                    breed = this.random.nextInt(HorseBreeds.values().length);
                 }
             }
             foal.setBreed(breed);
