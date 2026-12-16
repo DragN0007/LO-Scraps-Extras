@@ -25,6 +25,8 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 @OnlyIn(Dist.CLIENT)
 public class OMuleExtrasLayer extends GeoRenderLayer<OMule> {
 
+    public static boolean renderingHalter = false;
+
     public OMuleExtrasLayer(GeoRenderer<OMule> entityRendererIn) {
         super(entityRendererIn);
     }
@@ -50,35 +52,40 @@ public class OMuleExtrasLayer extends GeoRenderLayer<OMule> {
                     resourceLocation = new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/horse/halter/" + colorcap.getHalterColor().getName() + ".png");
 
                     RenderType renderType1 = RenderType.entityCutout(resourceLocation);
-                    getRenderer().reRender(getDefaultBakedModel(animatable),
-                            poseStack,
-                            bufferSource,
-                            animatable,
-                            renderType1,
-                            bufferSource.getBuffer(renderType1), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                            1, 1, 1, 1);
+                    renderingHalter = true;
+                    try {
+                        getRenderer().reRender(getDefaultBakedModel(animatable),
+                                poseStack,
+                                bufferSource,
+                                animatable,
+                                renderType1,
+                                bufferSource.getBuffer(renderType1), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                                1, 1, 1, 1);
+                    } finally {
+                        renderingHalter = false;
+                    }
                 }
             }
-        }
 
-        if (ScrapsExtrasClientConfig.RENDER_DIRT.get()) {
-            if (animatable.getCapability(SECapabilities.DIRTY_CAPABILITY).isPresent()) {
-                DirtyCapabilityInterface cap = animatable.getCapability(SECapabilities.DIRTY_CAPABILITY).orElse(null);
-                if (cap.isDirty()) {
-                    resourceLocation = new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/horse/dirt.png");
+            if (ScrapsExtrasClientConfig.RENDER_DIRT.get()) {
+                if (animatable.getCapability(SECapabilities.DIRTY_CAPABILITY).isPresent()) {
+                    DirtyCapabilityInterface cap = animatable.getCapability(SECapabilities.DIRTY_CAPABILITY).orElse(null);
+                    if (cap.isDirty()) {
+                        resourceLocation = new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/horse/dirt.png");
 
-                    RenderType renderType1 = RenderType.entityCutout(resourceLocation);
-                    poseStack.pushPose();
-                    poseStack.scale(1.0f, 1.0f, 1.0f);
-                    poseStack.translate(0.0d, 0.0d, 0.0d);
-                    poseStack.popPose();
-                    getRenderer().reRender(getDefaultBakedModel(animatable),
-                            poseStack,
-                            bufferSource,
-                            animatable,
-                            renderType1,
-                            bufferSource.getBuffer(renderType1), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                            1, 1, 1, 1);
+                        RenderType renderType1 = RenderType.entityCutout(resourceLocation);
+                        poseStack.pushPose();
+                        poseStack.scale(1.0f, 1.0f, 1.0f);
+                        poseStack.translate(0.0d, 0.0d, 0.0d);
+                        poseStack.popPose();
+                        getRenderer().reRender(getDefaultBakedModel(animatable),
+                                poseStack,
+                                bufferSource,
+                                animatable,
+                                renderType1,
+                                bufferSource.getBuffer(renderType1), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                                1, 1, 1, 1);
+                    }
                 }
             }
         }

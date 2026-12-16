@@ -1,17 +1,17 @@
 package com.dragn0007.dragnloextras.mixin;
 
+import com.dragn0007.dragnlivestock.entities.horse.OHorse;
 import com.dragn0007.dragnlivestock.entities.horse.OHorseRender;
 import com.dragn0007.dragnloextras.entity.OHorseExtrasLayer;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Desc;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import com.dragn0007.dragnlivestock.entities.horse.OHorse;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.MultiBufferSource;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 
 @Mixin(OHorseRender.class)
@@ -29,14 +29,14 @@ public abstract class OHorseRenderMixin {
             target = @Desc(
                     value = "preRender",
                     args = {
-                        PoseStack.class, OHorse.class, BakedGeoModel.class, MultiBufferSource.class,
-                        VertexConsumer.class, boolean.class, float.class, int.class, int.class,
-                        float.class, float.class, float.class, float.class
+                            PoseStack.class, OHorse.class, BakedGeoModel.class, MultiBufferSource.class,
+                            VertexConsumer.class, boolean.class, float.class, int.class, int.class,
+                            float.class, float.class, float.class, float.class
                     }
             ),
             at = @At("RETURN"),
             remap = false
-            )
+    )
 
     private void showHeadTackForHalter(PoseStack poseStack, OHorse animatable, BakedGeoModel model,
                                        MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
