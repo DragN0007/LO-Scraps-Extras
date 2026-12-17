@@ -25,6 +25,8 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 @OnlyIn(Dist.CLIENT)
 public class OHorseExtrasLayer extends GeoRenderLayer<OHorse> {
 
+    public static boolean renderingHalter = false;
+
     public OHorseExtrasLayer(GeoRenderer<OHorse> entityRendererIn) {
         super(entityRendererIn);
     }
@@ -52,13 +54,18 @@ public class OHorseExtrasLayer extends GeoRenderLayer<OHorse> {
                     resourceLocation = new ResourceLocation(LivestockOverhaul.MODID, "textures/entity/horse/halter/" + colorcap.getHalterColor().getName() + ".png");
 
                     RenderType renderType1 = RenderType.entityCutout(resourceLocation);
-                    getRenderer().reRender(getDefaultBakedModel(animatable),
-                            poseStack,
-                            bufferSource,
-                            animatable,
-                            renderType1,
-                            bufferSource.getBuffer(renderType1), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
-                            1, 1, 1, 1);
+                    renderingHalter = true;
+                    try {
+                        getRenderer().reRender(getDefaultBakedModel(animatable),
+                                poseStack,
+                                bufferSource,
+                                animatable,
+                                renderType1,
+                                bufferSource.getBuffer(renderType1), partialTick, packedLight, OverlayTexture.NO_OVERLAY,
+                                1, 1, 1, 1);
+                    } finally {
+                        renderingHalter = false;
+                    }
                 }
             }
         }
