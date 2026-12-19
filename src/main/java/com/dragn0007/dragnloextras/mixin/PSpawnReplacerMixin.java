@@ -29,7 +29,7 @@ public class PSpawnReplacerMixin {
         if (event.getEntity() instanceof OWolf oWolf) {
             if (event.getEntity().getClass() == OWolf.class) {
                 if (event.getLevel().isClientSide) return;
-                if (uninitialized || !oWolf.isBaby() && oWolf.getSpawnType() != MobSpawnType.SPAWN_EGG) {
+                if (uninitialized && !oWolf.isBaby() && oWolf.getSpawnType() != MobSpawnType.SPAWN_EGG) {
                     BaseImmunityHelper.setBaseImmunity(oWolf);
                     BaseTraitHelper.setBaseTrait(oWolf, false);
                     nbt.putBoolean("loextras_initialized", true);
