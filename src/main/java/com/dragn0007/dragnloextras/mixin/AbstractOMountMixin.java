@@ -5,8 +5,10 @@ import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
 import com.dragn0007.dragnloextras.util.impls.IPregnancyHolder;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -34,14 +36,53 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     @Unique public int livestockOverhaulScraps$pregnantTick;
     @Unique public void setPregnantTick(int pregnantTick) {}
 
+    @Unique private int scrapsExtras$waterTicks = 0;
+
     @Override
     public void tick() {super.tick();}
 
     @Override
     public void travel(Vec3 vec3) {
-        if (this.isVehicle() && this.isInWater() && !this.onGround() && ScrapsExtrasCommonConfig.SWIMMING.get()) {
+        boolean swimming = this.isInWater() && !this.onGround() && ScrapsExtrasCommonConfig.SWIMMING.get();
+
+        if (!this.isInWater()) {
+            scrapsExtras$waterTicks = 0;
+        }
+
+        if (swimming && this.isVehicle()) {
+
             double waterLevel = this.getFluidHeight(FluidTags.WATER);
             Vec3 movement = this.getDeltaMovement();
+
+            // smooth floating
+            double targetDepth = 1.15;  // how deep the horse floats
+            double error = waterLevel - targetDepth; // pos = horse too deep, neg = too high
+            double push = Mth.clamp(error * 0.08, -0.04, 0.04); // push horse; little push when close to right depth, larger push further away
+
+            // splash when entering water, stable after
+            double damping = scrapsExtras$waterTicks < 20 ? 0.9 : 0.5;
+            double vy = movement.y * damping + push;
+
+            // climb out when against block and rider pushing forward
+            boolean pushingForward = this.getControllingPassenger() instanceof Player rider && rider.zza > 0;
+            if (this.horizontalCollision && pushingForward) {
+                vy = 0.3;
+            }
+
+            this.setDeltaMovement(movement.x, vy, movement.z);
+        } else if (swimming && this.horizontalCollision && (this.isLeashed() || !this.getNavigation().isDone())) { // let led or walking horse climb out too
+            Vec3 movement = this.getDeltaMovement();
+            this.setDeltaMovement(movement.x, 0.3, movement.z);
+        }
+
+        super.travel(vec3);
+    }
+
+    @Override
+    public double getFluidJumpThreshold() { //make unridden mounts float in the water, instead of on top
+        return ScrapsExtrasCommonConfig.SWIMMING.get() ? 1.1D : super.getFluidJumpThreshold();
+    }
+
 //            double swim_speed;
 //            double swim_speed_x;
 //            double swim_speed_z;
@@ -66,19 +107,19 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
 //                swim_speed_z = movement.z;
 //            }
 
-            if (waterLevel > 1.3) {
-                this.setDeltaMovement(movement.x, 0.02D, movement.z);
-            } else {
-                if (waterLevel < 1.0)
-                    this.setDeltaMovement(movement.x, -0.04D, movement.z);
-                if (this.horizontalCollision)
-                    this.setDeltaMovement(movement.x, 0.3D, movement.z);
-            }
-            super.travel(vec3);
-        } else {
-            super.travel(vec3);
-        }
-    }
+//            if (waterLevel > 1.3) {
+//                this.setDeltaMovement(movement.x, 0.02D, movement.z);
+//            } else {
+//                if (waterLevel < 1.0)
+//                    this.setDeltaMovement(movement.x, -0.04D, movement.z);
+//                if (this.horizontalCollision)
+//                    this.setDeltaMovement(movement.x, 0.3D, movement.z);
+//            }
+//            super.travel(vec3);
+//        } else {
+//           super.travel(vec3);
+//        }
+//    }
 
     @Override
     public void setBaby(boolean p_146756_) {
