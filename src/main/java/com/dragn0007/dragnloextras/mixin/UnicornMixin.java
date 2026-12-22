@@ -124,7 +124,6 @@ public abstract class UnicornMixin extends AbstractOMount implements DirtyCapabi
         Unicorn self = (Unicorn) (Object) this;
         this.goalSelector.addGoal(0, new EquineSleepGoal(self));
         this.goalSelector.addGoal(1, new FleeRainGoal(self, 1.2F));
-        this.goalSelector.addGoal(2, new HorseFollowOwnerGoal(self, 1.0D, 2.0F, 2.0F, false));
         this.goalSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, entity ->
                 (entity instanceof Player || entity instanceof Villager || entity instanceof Animal) && !this.isBaby() && this.hasEffect(SEEffects.RABIES.get())
         ));

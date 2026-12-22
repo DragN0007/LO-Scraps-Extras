@@ -1,4 +1,4 @@
-package com.dragn0007.dragnloextras.entity;
+package com.dragn0007.dragnloextras.entity.reins;
 
 import com.dragn0007.dragnloextras.util.impls.IReinsHolder;
 import net.minecraft.client.Minecraft;
@@ -19,7 +19,7 @@ public class ReinsRenderHelper {
     @Nullable private static Entity anchorEntity = null;
     @Nullable private static GeoBone anchorBone = null;
 
-    public static void apply(BakedGeoModel model, Object animatable) {
+    public static void apply(BakedGeoModel model, Object animatable, boolean isReRender) {
         boolean held = animatable instanceof IReinsHolder reins && reins.scrapsExtras$isHeldByReins();
         Optional<GeoBone> bridle = model.getBone("saddle2");
         Optional<GeoBone> reinsBone = model.getBone("reins");
@@ -29,10 +29,16 @@ public class ReinsRenderHelper {
             bone.setTrackingMatrices(true);
         });
 
-        boolean bridleDrawn = bridle.isPresent() && !bridle.get().isHidden();
         if (animatable instanceof Entity entity) {
-            anchorEntity = entity;
-            anchorBone = (held && bridleDrawn) ? reinsBone.orElse(null) : null;
+            if (!isReRender || entity != anchorEntity) {
+                anchorEntity = entity;
+                anchorBone = null;
+            }
+        }
+
+        boolean bridleDrawn = bridle.isPresent() && !bridle.get().isHidden();
+        if (held && bridleDrawn) {
+            anchorBone = reinsBone.orElse(null);
         }
     }
 

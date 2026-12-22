@@ -3,7 +3,7 @@ package com.dragn0007.dragnloextras.mixin;
 import com.dragn0007.dragnlivestock.entities.horse.OHorse;
 import com.dragn0007.dragnlivestock.entities.horse.OHorseRender;
 import com.dragn0007.dragnloextras.entity.OHorseExtrasLayer;
-import com.dragn0007.dragnloextras.entity.ReinsRenderHelper;
+import com.dragn0007.dragnloextras.entity.reins.ReinsRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -46,6 +46,6 @@ public abstract class OHorseRenderMixin {
         if (isReRender && OHorseExtrasLayer.renderingHalter) {
             model.getBone("saddle2").ifPresent(bone -> bone.setHidden(false));
         }
-        ReinsRenderHelper.apply(model, animatable);
+        ReinsRenderHelper.apply(model, animatable, isReRender);
     }
 }

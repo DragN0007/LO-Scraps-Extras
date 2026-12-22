@@ -6,7 +6,7 @@ import com.dragn0007.dragnlivestock.entities.donkey.ODonkey;
 import com.dragn0007.dragnlivestock.entities.horse.OHorse;
 import com.dragn0007.dragnlivestock.entities.mule.OMule;
 import com.dragn0007.dragnlivestock.entities.unicorn.Unicorn;
-import com.dragn0007.dragnloextras.entity.ReinsRenderHelper;
+import com.dragn0007.dragnloextras.entity.reins.ReinsRenderHelper;
 import com.dragn0007.dragnloextras.util.impls.IReinsHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;

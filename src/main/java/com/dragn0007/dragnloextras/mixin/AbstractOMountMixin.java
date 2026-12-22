@@ -1,6 +1,9 @@
 package com.dragn0007.dragnloextras.mixin;
 
 import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
+import com.dragn0007.dragnloextras.capabilities.HalterCapabilityInterface;
+import com.dragn0007.dragnloextras.capabilities.SECapabilities;
+import com.dragn0007.dragnloextras.entity.reins.ReinsTieEntity;
 import com.dragn0007.dragnloextras.network.SyncReinsPacket;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
@@ -8,18 +11,19 @@ import com.dragn0007.dragnloextras.util.impls.IPregnancyHolder;
 import com.dragn0007.dragnloextras.util.impls.IReinsHolder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
@@ -27,6 +31,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.UUID;
 
 @Mixin(AbstractOMount.class)
 public abstract class AbstractOMountMixin extends AbstractChestedHorse implements IHungerHolder, IPregnancyHolder, IReinsHolder {
@@ -59,6 +65,12 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     @Unique private double scrapsExtras$leadVelX = 0;
     @Unique private double scrapsExtras$leadVelZ = 0;
     @Unique private float scrapsExtras$leadHeading = Float.NaN;
+    @Unique private boolean scrapsExtras$hasHalter() {
+        return this.getCapability(SECapabilities.HALTER_CAPABILITY)
+                .map(HalterCapabilityInterface::hasHalter)
+                .orElse(false);
+    }
+    @Unique @Nullable private UUID scrapsExtras$pendingHolder = null;
 
     @Override
     public void travel(Vec3 vec3) {
@@ -110,12 +122,14 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     public void dropLeash(boolean broadcast, boolean dropItem) {
         if (scrapsExtras$heldByReins && !this.level().isClientSide) {
             scrapsExtras$setHeldByReins(false);
+            this.clearRestriction();
             dropItem = false;
             this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
                     SoundEvents.LEASH_KNOT_BREAK, SoundSource.NEUTRAL, 0.5F, 1.0F);
         }
         super.dropLeash(broadcast, dropItem);
     }
+
 
     @Override
     public boolean scrapsExtras$isHeldByReins() {
@@ -135,12 +149,13 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
         boolean config = ScrapsExtrasCommonConfig.REINS.get();
         boolean sneaking = player.isShiftKeyDown();
         boolean emptyHand = player.getMainHandItem().isEmpty();
-        boolean saddled = this.isSaddled();
+        boolean saddled = this.isSaddled() || scrapsExtras$hasHalter();
         boolean tamed = this.isTamed();
         boolean notRidden = !this.isVehicle();
         boolean adult = !this.isBaby();
         boolean owner = this.level().isClientSide || player.getUUID().equals(this.getOwnerUUID());
-        boolean leashOk = !this.isLeashed() || (scrapsExtras$heldByReins && this.getLeashHolder() == player);
+        boolean leashOk = !this.isLeashed()
+                || (scrapsExtras$heldByReins && (this.getLeashHolder() == player || !(this.getLeashHolder() instanceof Player)));
 
         return config && sneaking && emptyHand && saddled && tamed && notRidden && adult && owner && leashOk;
     }
@@ -148,6 +163,14 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     @Override
     public void scrapsExtras$toggleReins(Player player) {
         if (this.level().isClientSide || !scrapsExtras$canTakeReins(player)) return;
+        if (this.isLeashed() && this.getLeashHolder() == player) {
+            this.dropLeash(true, false);              // let go
+        } else {
+            scrapsExtras$setHeldByReins(true);
+            this.setLeashedTo(player, true);           // take the reins (also from a knot or fence)
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.LEASH_KNOT_PLACE, SoundSource.NEUTRAL, 0.5F, 1.0F);
+        }
         if (!player.getUUID().equals(this.getOwnerUUID())) {
             player.displayClientMessage(Component.literal("This isn't your mount."), true);
             return;
@@ -168,25 +191,21 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     public void scrapsExtras$reinsTick(CallbackInfo ci) {
         if (!this.level().isClientSide && scrapsExtras$heldByReins) {
             if (!this.isLeashed()) {
-                scrapsExtras$setHeldByReins(false);
-            } else if (!this.isSaddled() || this.isVehicle()) {
+                if (scrapsExtras$pendingHolder == null) {
+                    scrapsExtras$setHeldByReins(false);
+                }
+            } else if (!this.isSaddled() || scrapsExtras$hasHalter() || this.isVehicle()) {
                 this.dropLeash(true,false);
             }
         }
     }
 
-    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-    private void scrapsExtras$saveReins(CompoundTag tag, CallbackInfo ci) {
-        tag.putBoolean("SEHeldByReins", scrapsExtras$heldByReins);
-    }
-
-    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-    private void scrapsExtras$loadReins(CompoundTag tag, CallbackInfo ci) {
-        scrapsExtras$heldByReins = tag.getBoolean("SEHeldByReins");
-    }
-
     @Override
     protected void tickLeash() {
+        if (scrapsExtras$pendingHolder != null) {
+            scrapsExtras$restoreReins();
+            return;
+        }
         Entity holder = this.getLeashHolder();
         if (!scrapsExtras$heldByReins || holder == null) {
             // not held by the reins: reset, and let vanilla handle normal leads and reloading
@@ -199,6 +218,14 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
         }
         if (!this.isAlive() || !holder.isAlive() || holder.level() != this.level() || this.distanceTo(holder) > 10.0F) {
             this.dropLeash(true, false);
+            return;
+        }
+        // tied to a knot or fence: stay within 3 blocks of it
+        if (!(holder instanceof Player)) {
+            this.restrictTo(holder.blockPosition(), 3);
+            if (this.distanceTo(holder) > 3.0F) {
+                this.getNavigation().moveTo(holder.getX(), holder.getY(), holder.getZ(), scrapsExtras$speedModifier(0.1));
+            }
             return;
         }
 
@@ -257,6 +284,19 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     }
 
     @Unique
+    private void scrapsExtras$restoreReins() {
+        if (!(this.level() instanceof ServerLevel server)) return;
+        Entity holder = server.getEntity(scrapsExtras$pendingHolder);
+        if (holder != null && holder.isAlive()) {
+            scrapsExtras$pendingHolder = null;
+            this.setLeashedTo(holder, true);
+        } else if (this.tickCount > 200) {
+            scrapsExtras$pendingHolder = null;
+            scrapsExtras$setHeldByReins(false);
+        }
+    }
+
+    @Unique
     private double scrapsExtras$speedModifier(double blocksPerTick) {
         double attribute = Math.max(0.05, this.getAttributeValue(Attributes.MOVEMENT_SPEED));
         return Math.sqrt(Math.max(0.0, blocksPerTick) / 1.6) / attribute;
@@ -267,6 +307,26 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
         if (scrapsExtras$heldByReins) {
             cir.setReturnValue(false);
         }
+    }
+
+    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+    private void scrapsExtras$saveReins(CompoundTag tag, CallbackInfo ci) {
+        tag.putBoolean("SEHeldByReins", scrapsExtras$heldByReins);
+        if (!scrapsExtras$heldByReins) return;
+
+        Entity holder = this.getLeashHolder();
+        if (holder instanceof Player || holder instanceof ReinsTieEntity) {
+            tag.remove("Leash");
+            tag.putUUID("SEReinsHolder", holder.getUUID());
+        } else if (holder == null && scrapsExtras$pendingHolder != null) {
+            tag.putUUID("SEReinsHolder", scrapsExtras$pendingHolder);
+        }
+    }
+
+    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+    private void scrapsExtras$loadReins(CompoundTag tag, CallbackInfo ci) {
+        scrapsExtras$heldByReins = tag.getBoolean("SEHeldByReins");
+        scrapsExtras$pendingHolder = tag.hasUUID("SEReinsHolder") ? tag.getUUID("SEReinsHolder") : null;
     }
 
     @Override

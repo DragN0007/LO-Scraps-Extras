@@ -30,7 +30,7 @@ import java.util.Optional;
 @Mod.EventBusSubscriber(modid = ScrapsExtras.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ReinsClientHandler {
 
-    private static final boolean DEBUG_SHOW_ZONES = true;
+    private static final boolean DEBUG_SHOW_ZONES = false;
 
     private static int lastToggleTick = -100;
 

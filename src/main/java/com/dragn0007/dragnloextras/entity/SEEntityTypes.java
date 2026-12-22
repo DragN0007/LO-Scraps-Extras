@@ -2,6 +2,7 @@ package com.dragn0007.dragnloextras.entity;
 
 import com.dragn0007.dragnloextras.entity.butchering.*;
 import com.dragn0007.dragnloextras.entity.mannequin.HorseMannequin;
+import com.dragn0007.dragnloextras.entity.reins.ReinsTieEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -105,5 +106,12 @@ public class SEEntityTypes {
                             MobCategory.CREATURE)
                     .sized(1.5f,1.0f)
                     .build(new ResourceLocation(MODID,"unicorn_corpse").toString()));
+
+    public static final RegistryObject<EntityType<ReinsTieEntity>> REINS_TIE = ENTITY_TYPES.register("reins_tie",
+            () -> EntityType.Builder.<ReinsTieEntity>of(ReinsTieEntity::new, MobCategory.MISC)
+                    .sized(0.25f, 0.25f) // a bit bigger than the knot, so it's easier to click
+                    .clientTrackingRange(10)
+                    .updateInterval(Integer.MAX_VALUE) // no moving
+                    .build(new ResourceLocation(MODID, "reins_tie").toString()));
 }
 

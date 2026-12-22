@@ -2,7 +2,7 @@ package com.dragn0007.dragnloextras.mixin;
 
 import com.dragn0007.dragnlivestock.entities.unicorn.Unicorn;
 import com.dragn0007.dragnlivestock.entities.unicorn.UnicornRender;
-import com.dragn0007.dragnloextras.entity.ReinsRenderHelper;
+import com.dragn0007.dragnloextras.entity.reins.ReinsRenderHelper;
 import com.dragn0007.dragnloextras.entity.UnicornExtrasLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -41,6 +41,6 @@ public abstract class UnicornRenderMixin {
                                         MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender,
                                         float partialTick, int packedLight, int packedOverlay,
                                         float red, float green, float blue, float alpha, CallbackInfo ci) {
-        ReinsRenderHelper.apply(model, animatable);
+        ReinsRenderHelper.apply(model, animatable, isReRender);
     }
 }
