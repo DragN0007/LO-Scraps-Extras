@@ -103,7 +103,7 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
             dropItem = false;
             if (!this.level().isClientSide) {
                 this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
-                        SoundEvents.LEASH_KNOT_PLACE, SoundSource.NEUTRAL, 0.5F, 1.0F);
+                        SoundEvents.LEASH_KNOT_BREAK, SoundSource.NEUTRAL, 0.5F, 1.0F);
             }
         }
         super.dropLeash(broadcast, dropItem);

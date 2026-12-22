@@ -46,7 +46,7 @@ public class SENetwork {
             INSTANCE.registerMessage(7, SyncSpikeCollarLayerPacket.class, SyncSpikeCollarLayerPacket::encode, SyncSpikeCollarLayerPacket::decode, SyncSpikeCollarLayerPacket::handle);
             INSTANCE.registerMessage(8, SyncReinsPacket.class, SyncReinsPacket::encode, SyncReinsPacket::decode, SyncReinsPacket::handle);
             INSTANCE.registerMessage(9, ToggleReinsPacket.class, ToggleReinsPacket::encode, ToggleReinsPacket::decode, ToggleReinsPacket::handle,
-                    Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+                    Optional.of(NetworkDirection.PLAY_TO_SERVER));
         });
     }
 }
