@@ -3,6 +3,7 @@ package com.dragn0007.dragnloextras.mixin;
 import com.dragn0007.dragnlivestock.entities.donkey.ODonkey;
 import com.dragn0007.dragnlivestock.entities.donkey.ODonkeyRender;
 import com.dragn0007.dragnloextras.entity.ODonkeyExtrasLayer;
+import com.dragn0007.dragnloextras.entity.ReinsRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -44,5 +45,6 @@ public abstract class ODonkeyRenderMixin {
         if (isReRender && ODonkeyExtrasLayer.renderingHalter) {
             model.getBone("saddle2").ifPresent(bone -> bone.setHidden(false));
         }
+        ReinsRenderHelper.apply(model, animatable);
     }
 }

@@ -3,6 +3,7 @@ package com.dragn0007.dragnloextras.mixin;
 import com.dragn0007.dragnlivestock.entities.mule.OMule;
 import com.dragn0007.dragnlivestock.entities.mule.OMuleRender;
 import com.dragn0007.dragnloextras.entity.OMuleExtrasLayer;
+import com.dragn0007.dragnloextras.entity.ReinsRenderHelper;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -43,5 +44,6 @@ public abstract class OMuleRenderMixin {
         if (isReRender && OMuleExtrasLayer.renderingHalter) {
             model.getBone("saddle2").ifPresent(bone -> bone.setHidden(false));
         }
+        ReinsRenderHelper.apply(model, animatable);
     }
 }

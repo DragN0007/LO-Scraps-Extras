@@ -77,6 +77,7 @@ public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_GROWTH_TIME;
     public static final ForgeConfigSpec.BooleanValue SLEEPING;
     public static final ForgeConfigSpec.BooleanValue SWIMMING;
     public static final ForgeConfigSpec.ConfigValue<Integer> CORPSE_DECOMP_TIMER;
+    public static final ForgeConfigSpec.BooleanValue REINS;
 
     static {
         BUILDER.comment("Welcome to Scraps & Extras! Here, you can configure this entire mod to your liking. " +
@@ -207,6 +208,7 @@ public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_GROWTH_TIME;
         BUILDER.push("Misc");
         BUTCHERING = BUILDER.define("Butchering System Enabled", true);
         HALTER = BUILDER.define("Halter Owner Following Enabled", true);
+        REINS = BUILDER.define("Lead Saddle Mounts by Reins Enabled", true);
         SPIKE_COLLAR = BUILDER.define("Spike Collar Thorns Enabled", true);
         SLEEPING = BUILDER.define("Animals Sleep at Night", true);
         SWIMMING = BUILDER.define("Mounts Can Swim", true);

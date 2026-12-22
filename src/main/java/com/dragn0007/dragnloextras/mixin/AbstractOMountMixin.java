@@ -1,9 +1,14 @@
 package com.dragn0007.dragnloextras.mixin;
 
 import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
+import com.dragn0007.dragnloextras.network.SyncReinsPacket;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
 import com.dragn0007.dragnloextras.util.impls.IPregnancyHolder;
+import com.dragn0007.dragnloextras.util.impls.IReinsHolder;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
@@ -14,12 +19,18 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AbstractOMount.class)
-public abstract class AbstractOMountMixin extends AbstractChestedHorse implements IHungerHolder, IPregnancyHolder {
+public abstract class AbstractOMountMixin extends AbstractChestedHorse implements IHungerHolder, IPregnancyHolder, IReinsHolder {
     @Shadow(remap = false) public abstract boolean isGroundTied();
     @Shadow public abstract boolean isFemale();
     @Shadow public abstract boolean isMale();
+
+    @Shadow
+    public abstract boolean isSaddled();
 
     public AbstractOMountMixin(EntityType<? extends AbstractOMountMixin> entityType, Level level) {
         super(entityType, level);
@@ -37,9 +48,7 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     @Unique public void setPregnantTick(int pregnantTick) {}
 
     @Unique private int scrapsExtras$waterTicks = 0;
-
-    @Override
-    public void tick() {super.tick();}
+    @Unique private boolean scrapsExtras$heldByReins = false;
 
     @Override
     public void travel(Vec3 vec3) {
@@ -84,43 +93,80 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
         return ScrapsExtrasCommonConfig.SWIMMING.get() ? 1.1D : super.getFluidJumpThreshold();
     }
 
-//            double swim_speed;
-//            double swim_speed_x;
-//            double swim_speed_z;
-//
-//            if (this.hasEffect(SEEffects.SWIMMER.get())) {
-//                swim_speed = 2D;
-//            } else if (this.hasEffect(SEEffects.SINKER.get())) {
-//                swim_speed = -2D;
-//            } else {
-//                swim_speed = 0D;
-//            }
-//
-//            if (movement.x != 0) {
-//                swim_speed_x = movement.x + swim_speed;
-//            } else {
-//                swim_speed_x = movement.x;
-//            }
-//
-//            if (movement.z != 0) {
-//                swim_speed_z = movement.z + swim_speed;
-//            } else {
-//                swim_speed_z = movement.z;
-//            }
+    // rein behaviour
 
-//            if (waterLevel > 1.3) {
-//                this.setDeltaMovement(movement.x, 0.02D, movement.z);
-//            } else {
-//                if (waterLevel < 1.0)
-//                    this.setDeltaMovement(movement.x, -0.04D, movement.z);
-//                if (this.horizontalCollision)
-//                    this.setDeltaMovement(movement.x, 0.3D, movement.z);
-//            }
-//            super.travel(vec3);
-//        } else {
-//           super.travel(vec3);
-//        }
-//    }
+
+    @Override
+    public void dropLeash(boolean broadcast, boolean dropItem) {
+        if (scrapsExtras$heldByReins) {
+            scrapsExtras$setHeldByReins(false);
+            dropItem = false;
+            if (!this.level().isClientSide) {
+                this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                        SoundEvents.LEASH_KNOT_PLACE, SoundSource.NEUTRAL, 0.5F, 1.0F);
+            }
+        }
+        super.dropLeash(broadcast, dropItem);
+    }
+
+    @Override
+    public boolean scrapsExtras$isHeldByReins() {
+        return scrapsExtras$heldByReins;
+    }
+
+    @Override
+    public void scrapsExtras$setHeldByReins(boolean held) {
+        scrapsExtras$heldByReins = held;
+        if (!this.level().isClientSide) {
+            SyncReinsPacket.syncToTracking(this, held);
+        }
+    }
+
+    @Override
+    public boolean scrapsExtras$canTakeReins(Player player) {
+        return ScrapsExtrasCommonConfig.REINS.get()
+                && player.isShiftKeyDown()
+                && player.getMainHandItem().isEmpty()
+                && this.isSaddled() && this.isTamed() && !this.isVehicle() && !this.isBaby()
+                && player.getUUID().equals(this.getOwnerUUID())
+                && (!this.isLeashed() || (scrapsExtras$heldByReins && this.getLeashHolder() == player));
+    }
+
+    @Override
+    public void scrapsExtras$toggleReins(Player player) {
+        if (this.level().isClientSide || !scrapsExtras$canTakeReins(player)) return;
+
+        if (this.isLeashed()) {
+            this.dropLeash(true, false);
+        } else {
+            scrapsExtras$setHeldByReins(true);
+            this.setLeashedTo(player, true);
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.LEASH_KNOT_PLACE, SoundSource.NEUTRAL, 0.5F, 1.0F);
+        }
+    }
+
+
+    @Inject(method = "tick", at = @At("TAIL"))
+    public void scrapsExtras$reinsTick(CallbackInfo ci) {
+        if (!this.level().isClientSide && scrapsExtras$heldByReins) {
+            if (!this.isLeashed()) {
+                scrapsExtras$setHeldByReins(false);
+            } else if (!this.isSaddled() || this.isVehicle()) {
+                this.dropLeash(true,false);
+            }
+        }
+    }
+
+    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
+    private void scrapsExtras$saveReins(CompoundTag tag, CallbackInfo ci) {
+        tag.putBoolean("SEHeldByReins", scrapsExtras$heldByReins);
+    }
+
+    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
+    private void scrapsExtras$loadReins(CompoundTag tag, CallbackInfo ci) {
+        scrapsExtras$heldByReins = tag.getBoolean("SEHeldByReins");
+    }
 
     @Override
     public void setBaby(boolean p_146756_) {
