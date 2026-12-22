@@ -24,13 +24,16 @@ public class ReinsTieEntity extends Entity {
     public static final double KNOT_WIDTH = 6.0 / 16.0 * 0.5;
     public static final double KNOT_HEIGHT = 8.0 / 16.0 * 0.5;
 
+    private BlockPos attachedTo = BlockPos.ZERO;
+    private Direction face = Direction.UP;
+
     public ReinsTieEntity(EntityType<? extends ReinsTieEntity> type, Level level) {
         super(type, level);
     }
 
     //create knot on face of block
     public static ReinsTieEntity place(Level level, BlockPos blockPos, Direction face, Vec3 hit) {
-        ReinsTieEntity tie = new ReinsTieEntity(SEEntityTypes.REINS_TIE.get(). level);
+        ReinsTieEntity tie = new ReinsTieEntity(SEEntityTypes.REINS_TIE.get(), level);
         tie.attachedTo = blockPos.immutable();
         tie.face = face;
 
@@ -38,7 +41,7 @@ public class ReinsTieEntity extends Entity {
         if (face != Direction.UP) {
             // on a wall
             Vec3 out = Vec3.atLowerCornerOf(face.getNormal()).scale(KNOT_WIDTH / 2.0);
-            pos = pos.add(out).subtract(0, KNOT_HEIGHT / 2.-, 0);
+            pos = pos.add(out).subtract(0, KNOT_HEIGHT / 2.0, 0);
         }
         tie.setPos(pos);
         level.addFreshEntity(tie);
