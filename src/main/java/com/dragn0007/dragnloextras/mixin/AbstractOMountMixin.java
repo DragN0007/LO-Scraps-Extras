@@ -50,6 +50,7 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
         }
 
         if (swimming && this.isVehicle()) {
+            scrapsExtras$waterTicks++;
 
             double waterLevel = this.getFluidHeight(FluidTags.WATER);
             Vec3 movement = this.getDeltaMovement();
