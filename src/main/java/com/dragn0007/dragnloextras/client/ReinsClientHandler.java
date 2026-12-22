@@ -40,7 +40,10 @@ public class ReinsClientHandler {
 
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.level == null) return;
+        if (player == null || mc.level == null) {
+            System.out.println("[Reins] CLIENT use key pressed"); // DEBUG
+            return;
+        }
 
         float partial = mc.getFrameTime();
         Vec3 eye = player.getEyePosition(partial);
@@ -63,7 +66,9 @@ public class ReinsClientHandler {
                 }
             }
         }
-        if (best == null) return;
+        if (best == null) {
+            return;
+        }
 
         HitResult normalHit = mc.hitResult;
         if (normalHit != null && normalHit.getType() != HitResult.Type.MISS
@@ -77,7 +82,6 @@ public class ReinsClientHandler {
 
         if (player.tickCount - lastToggleTick < 10) return;
         lastToggleTick = player.tickCount;
-
         SENetwork.INSTANCE.sendToServer(new ToggleReinsPacket(best.getId()));
     }
 

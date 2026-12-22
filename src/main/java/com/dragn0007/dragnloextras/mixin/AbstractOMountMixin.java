@@ -7,6 +7,7 @@ import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
 import com.dragn0007.dragnloextras.util.impls.IPregnancyHolder;
 import com.dragn0007.dragnloextras.util.impls.IReinsHolder;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.FluidTags;
@@ -98,13 +99,11 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
 
     @Override
     public void dropLeash(boolean broadcast, boolean dropItem) {
-        if (scrapsExtras$heldByReins) {
+        if (scrapsExtras$heldByReins && !this.level().isClientSide) {
             scrapsExtras$setHeldByReins(false);
             dropItem = false;
-            if (!this.level().isClientSide) {
-                this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
-                        SoundEvents.LEASH_KNOT_BREAK, SoundSource.NEUTRAL, 0.5F, 1.0F);
-            }
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.LEASH_KNOT_BREAK, SoundSource.NEUTRAL, 0.5F, 1.0F);
         }
         super.dropLeash(broadcast, dropItem);
     }
@@ -124,17 +123,26 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
 
     @Override
     public boolean scrapsExtras$canTakeReins(Player player) {
-        return ScrapsExtrasCommonConfig.REINS.get()
-                && player.isShiftKeyDown()
-                && player.getMainHandItem().isEmpty()
-                && this.isSaddled() && this.isTamed() && !this.isVehicle() && !this.isBaby()
-                && player.getUUID().equals(this.getOwnerUUID())
-                && (!this.isLeashed() || (scrapsExtras$heldByReins && this.getLeashHolder() == player));
+        boolean config = ScrapsExtrasCommonConfig.REINS.get();
+        boolean sneaking = player.isShiftKeyDown();
+        boolean emptyHand = player.getMainHandItem().isEmpty();
+        boolean saddled = this.isSaddled();
+        boolean tamed = this.isTamed();
+        boolean notRidden = !this.isVehicle();
+        boolean adult = !this.isBaby();
+        boolean owner = this.level().isClientSide || player.getUUID().equals(this.getOwnerUUID());
+        boolean leashOk = !this.isLeashed() || (scrapsExtras$heldByReins && this.getLeashHolder() == player);
+
+        return config && sneaking && emptyHand && saddled && tamed && notRidden && adult && owner && leashOk;
     }
 
     @Override
     public void scrapsExtras$toggleReins(Player player) {
         if (this.level().isClientSide || !scrapsExtras$canTakeReins(player)) return;
+        if (!player.getUUID().equals(this.getOwnerUUID())) {
+            player.displayClientMessage(Component.literal("This isn't your mount."), true);
+            return;
+        }
 
         if (this.isLeashed()) {
             this.dropLeash(true, false);
