@@ -29,15 +29,18 @@ public class SyncImmunityPacket {
     }
 
     public static void handle(SyncImmunityPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
-        if (level != null) {
-            Entity entity = level.getEntity(msg.entityId);
-            if (entity != null) {
-                entity.getCapability(SECapabilities.IMMUNITY_CAPABILITY).ifPresent(cap -> {
-                    cap.setImmunity(msg.immunity);
-                });
+        ctx.get().enqueueWork(() -> {
+            net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+            if (level != null) {
+                Entity entity = level.getEntity(msg.entityId);
+                if (entity != null) {
+                    entity.getCapability(SECapabilities.IMMUNITY_CAPABILITY).ifPresent(cap -> {
+                        cap.setImmunity(msg.immunity);
+                    });
+                }
             }
-        }
+        });
+        ctx.get().setPacketHandled(true);
     }
 
     public static void syncToTracking(Entity entity, int value) {
