@@ -30,13 +30,16 @@ public class SyncSleepingAsLeaderPacket {
     }
 
     public static void handle(SyncSleepingAsLeaderPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
-        if (level != null) {
-            OHorse entity = (OHorse) level.getEntity(msg.entityId);
-            if (entity != null) {
-                ((ISleepAsLeaderHolder) entity).setSleepingAsLeader(msg.sleepingAsLeader);
+        ctx.get().enqueueWork(() -> {
+            net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+            if (level != null) {
+                OHorse entity = (OHorse) level.getEntity(msg.entityId);
+                if (entity != null) {
+                    ((ISleepAsLeaderHolder) entity).setSleepingAsLeader(msg.sleepingAsLeader);
+                }
             }
-        }
+        });
+        ctx.get().setPacketHandled(true);
     }
 
     public static void syncToTracking(Entity entity, boolean value) {
