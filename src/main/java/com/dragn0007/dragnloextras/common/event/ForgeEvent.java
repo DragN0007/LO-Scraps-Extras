@@ -23,6 +23,7 @@ import com.dragn0007.dragnloextras.items.SEItems;
 import com.dragn0007.dragnloextras.network.*;
 import com.dragn0007.dragnloextras.util.SETags;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
+import com.dragn0007.dragnloextras.util.impls.IReinsHolder;
 import com.dragn0007.dragnloextras.util.impls.ISleepAsLeaderHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -75,6 +76,12 @@ public class ForgeEvent {
                         new SyncHalterLayerPacket(target.getId(), cap.hasHalter())
                 );
             });
+            if (target instanceof IReinsHolder reins) {
+                SENetwork.INSTANCE.send(
+                        PacketDistributor.PLAYER.with(() -> (ServerPlayer) event.getEntity()),
+                        new SyncReinsPacket(target.getId(), reins.scrapsExtras$isHeldByReins())
+                );
+            }
 
             target.getCapability(SECapabilities.HALTER_COLOR_CAPABILITY).ifPresent(cap -> {
                 SENetwork.INSTANCE.send(
@@ -117,6 +124,7 @@ public class ForgeEvent {
                         new SyncSleepingAsLeaderPacket(target.getId(), ((ISleepAsLeaderHolder) horse).isSleepingAsLeader())
                 );
             }
+
 
             target.getCapability(SECapabilities.SPIKE_COLLAR_CAPABILITY).ifPresent(cap -> {
                 SENetwork.INSTANCE.send(

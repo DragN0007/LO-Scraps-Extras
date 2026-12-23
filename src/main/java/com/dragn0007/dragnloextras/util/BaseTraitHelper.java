@@ -29,7 +29,7 @@ public class BaseTraitHelper {
                                 ((ITraitByBreedTypeHolder) entity).setTraitByBreedType();
                             }
                         } while (traitCap.getTrait() == 7 || traitCap.getTrait() == 8 || traitCap.getTrait() == 9 ||
-                                traitCap.getTrait() == 10 || traitCap.getTrait() == 11 || traitCap.getTrait() == 12 || traitCap.getTrait() == 14);
+                                traitCap.getTrait() == 10 || traitCap.getTrait() == 11 || traitCap.getTrait() == 12 || traitCap.getTrait() == 15);
                     } else
                         if (!byBreed) {
                         int trait = random.nextInt(Trait.values().length);
@@ -45,7 +45,7 @@ public class BaseTraitHelper {
                             traitCap.setTrait(trait);
                             SyncTraitPacket.syncToTracking(entity, trait);
                         } while (traitCap.getTrait() == 7 || traitCap.getTrait() == 8 || traitCap.getTrait() == 9 ||
-                                traitCap.getTrait() == 10 || traitCap.getTrait() == 11 || traitCap.getTrait() == 12 || traitCap.getTrait() == 14);
+                                traitCap.getTrait() == 10 || traitCap.getTrait() == 11 || traitCap.getTrait() == 12 || traitCap.getTrait() == 15);
                     } else {
                         traitCap.setTrait(trait);
                         SyncTraitPacket.syncToTracking(entity, trait);

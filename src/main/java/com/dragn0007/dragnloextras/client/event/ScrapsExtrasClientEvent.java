@@ -6,6 +6,7 @@ import com.dragn0007.dragnloextras.common.gui.SEMenuTypes;
 import com.dragn0007.dragnloextras.entity.SEEntityTypes;
 import com.dragn0007.dragnloextras.entity.butchering.*;
 import com.dragn0007.dragnloextras.entity.mannequin.HorseMannequinRender;
+import com.dragn0007.dragnloextras.entity.reins.ReinsTieRenderer;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraftforge.api.distmarker.Dist;
@@ -34,6 +35,7 @@ public class ScrapsExtrasClientEvent {
         EntityRenderers.register(SEEntityTypes.FARM_GOAT_CORPSE.get(), FarmGoatCorpseRender::new);
         EntityRenderers.register(SEEntityTypes.CARIBOU_CORPSE.get(), CaribouCorpseRender::new);
         EntityRenderers.register(SEEntityTypes.UNICORN_CORPSE.get(), UnicornCorpseRender::new);
+        EntityRenderers.register(SEEntityTypes.REINS_TIE.get(), ReinsTieRenderer::new);
 
         MenuScreens.register(SEMenuTypes.MANNEQUIN_MENU.get(), MannequinScreen::new);
     }

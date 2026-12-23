@@ -116,7 +116,6 @@ public class FeedTroughBlock extends DecorRotator implements SimpleWaterloggedBl
     @Override
     public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource) {
         super.tick(state, level, pos, randomSource);
-        Direction facingDirection = state.getValue(BlockStateProperties.HORIZONTAL_FACING);
 
         int feed = this.getFoodAmount(state);
         double range = 8.0;
@@ -133,17 +132,16 @@ public class FeedTroughBlock extends DecorRotator implements SimpleWaterloggedBl
                         }
                         if (animal.hasEffect(SEEffects.HUNGER.get())) {
                             animal.removeEffect(SEEffects.HUNGER.get());
+                            feed--;
                         }
                     }
                 }
-
-                level.setBlockAndUpdate(pos, this.getStateForFoodAmount(feed - 1).setValue(FEED, Boolean.TRUE)
-                        .setValue(BlockStateProperties.HORIZONTAL_FACING, facingDirection));
             }
         }
 
-        if (feed <= 0) {
-            state.setValue(FEED, Boolean.FALSE).setValue(BlockStateProperties.HORIZONTAL_FACING, facingDirection);
+        boolean hasFeed = feed > 0;
+        if (feed != this.getFoodAmount(state) || state.getValue(FEED) != hasFeed) {
+            level.setBlockAndUpdate(pos, state.setValue(FOOD_AMOUNT, feed).setValue(FEED, hasFeed));
         }
     }
 
