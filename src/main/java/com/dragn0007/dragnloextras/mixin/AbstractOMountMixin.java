@@ -75,6 +75,7 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     @Unique private float scrapsExtras$leadHeading = Float.NaN;
     @Unique private boolean scrapsExtras$leadResting = false;
     @Unique private double scrapsExtras$leadSpeed = 0;
+    @Unique private boolean scrapsExtras$leadGoingAround = false;
 
 
     // swimmin'
@@ -234,6 +235,7 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
             scrapsExtras$leadHeading = Float.NaN;
             scrapsExtras$leadResting = false;
             scrapsExtras$leadSpeed = 0;
+            scrapsExtras$leadGoingAround = false;
             scrapsExtras$leadVelX = 0;
             scrapsExtras$leadVelZ = 0;
             super.tickLeash();
@@ -282,23 +284,27 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
             scrapsExtras$leadHeading = holder.getYRot() * Mth.DEG_TO_RAD;
         }
         if (playerMoving) {
-            float targetHeading = (float)  Math.atan2(-scrapsExtras$leadVelX, scrapsExtras$leadVelZ);
+            float targetHeading = (float) Math.atan2(-scrapsExtras$leadVelX, scrapsExtras$leadVelZ);
             float diff = Mth.wrapDegrees((targetHeading - scrapsExtras$leadHeading) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
             float maxTurn = 10.0F * Mth.DEG_TO_RAD;
             scrapsExtras$leadHeading += Mth.clamp(diff, -maxTurn, maxTurn);
         }
         float yaw = scrapsExtras$leadHeading;
         Vec3 forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
-        Vec3 right = new Vec3(-Mth.cos(yaw), 0, Mth.sin(yaw));
+        Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
 
         // stay on player's right side
         double lateral = (this.getX() - holder.getX()) * right.x + (this.getZ() - holder.getZ()) * right.z;
-        Vec3 spot;
-        if (lateral < -0.3) {
-            spot = holder.position().add(forward.scale(-(behind + 1.5)));
-        } else {
-            spot = holder.position().add(forward.scale(-behind)).add(right.scale(side));
+        if (scrapsExtras$leadGoingAround) {
+            if (lateral > 0.2) {
+                scrapsExtras$leadGoingAround = false;
+            }
+        } else if (lateral < -0.5) {
+            scrapsExtras$leadGoingAround = true;
         }
+        Vec3 spot = scrapsExtras$leadGoingAround
+                ? holder.position().add(forward.scale(-(behind + 1.0))).add(right.scale(0.5))
+                : holder.position().add(forward.scale(-behind)).add(right.scale(side));
 
         double dx = spot.x - this.getX();
         double dz = spot.z - this.getZ();
@@ -314,7 +320,7 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
         double correction = (playerMoving ? behindBy : distToSpot) * 0.08;
 
         // speed limits based on distance from player
-        double walkSpeed = 0.12;
+        double walkSpeed = 0.13;
         double maxSpeed = playerMoving ? Math.max(walkSpeed, playerSpeed * 1.25) : walkSpeed;
         double target = Mth.clamp(playerSpeed + correction, 0.0, Math.min(maxSpeed, 0.45));
 
@@ -328,21 +334,21 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
 
         // once resting / stopped, player must drift further before mount walks again
         double restDistance = scrapsExtras$leadResting ? 1.6 : 1.0;
-        boolean waitForPlayer = playerMoving && behindBy < -0.5;
-        if ((!playerMoving && distToSpot < restDistance) || target < 0.03 || waitForPlayer) {
+        if ((!playerMoving && distToSpot < restDistance) || target < 0.03) {
             scrapsExtras$leadResting = true;
             scrapsExtras$leadSpeed = 0;
             boolean lookGoalRunning = this.goalSelector.getRunningGoals()
                     .anyMatch(goal -> goal.getFlags().contains(Goal.Flag.LOOK));
             if (!lookGoalRunning) {
-                Vec3 ahead = this.position().add(forward.scale(0.5));
+                Vec3 ahead = this.position().add(forward.scale(5.0));
                 this.getLookControl().setLookAt(ahead.x, this.getEyeY(), ahead.z);
             }
             return;
         }
         scrapsExtras$leadResting = false;
 
-        Vec3 aim = playerMoving ? spot.add(forward.scale(lookAhead)) : spot;
+        // walk beside player smoothly
+        Vec3 aim = (playerMoving && !scrapsExtras$leadGoingAround) ? spot.add(forward.scale(lookAhead)) : spot;
         this.getMoveControl().setWantedPosition(aim.x, spot.y, aim.z, scrapsExtras$speedModifier(wanted));
     }
 
