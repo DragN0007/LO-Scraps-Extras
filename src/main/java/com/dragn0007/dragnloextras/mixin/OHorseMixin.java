@@ -11,6 +11,7 @@ import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
 import com.dragn0007.dragnlivestock.entities.util.marking_layer.EquineEyeColorOverlay;
 import com.dragn0007.dragnlivestock.entities.util.marking_layer.EquineMarkingOverlay;
 import com.dragn0007.dragnlivestock.items.LOItems;
+import com.dragn0007.dragnlivestock.util.LOTags;
 import com.dragn0007.dragnlivestock.util.LivestockOverhaulCommonConfig;
 import com.dragn0007.dragnloextras.capabilities.*;
 import com.dragn0007.dragnloextras.effects.SEEffects;
@@ -285,7 +286,8 @@ public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabil
                     }
 
                     if (ScrapsExtrasCommonConfig.SADDLE_SORE.get()) {
-                        if (this.isSaddled()) {
+                        boolean hasSaddlePad = this.getDecorItem().is(LOTags.Items.DECOR_FOR_O_MOUNTS);
+                        if (this.isSaddled() && !hasSaddlePad) {
                             livestockOverhaulScraps$saddleSoreTick++;
                             if (livestockOverhaulScraps$saddleSoreTick >= 24000) {
                                 if (random.nextDouble() <= 0.75) {

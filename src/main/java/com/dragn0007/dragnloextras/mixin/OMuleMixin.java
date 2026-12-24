@@ -2,6 +2,7 @@ package com.dragn0007.dragnloextras.mixin;
 
 import com.dragn0007.dragnlivestock.entities.mule.OMule;
 import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
+import com.dragn0007.dragnlivestock.util.LOTags;
 import com.dragn0007.dragnlivestock.util.LivestockOverhaulCommonConfig;
 import com.dragn0007.dragnloextras.capabilities.*;
 import com.dragn0007.dragnloextras.effects.SEEffects;
@@ -274,7 +275,8 @@ public abstract class OMuleMixin extends AbstractOMount implements DirtyCapabili
                     }
 
                     if (ScrapsExtrasCommonConfig.SADDLE_SORE.get()) {
-                        if (this.isSaddled()) {
+                        boolean hasSaddlePad = this.getDecorItem().is(LOTags.Items.DECOR_FOR_O_MOUNTS);
+                        if (this.isSaddled() && !hasSaddlePad) {
                             livestockOverhaulScraps$saddleSoreTick++;
                             if (livestockOverhaulScraps$saddleSoreTick >= 24000) {
                                 if (random.nextDouble() <= 0.75) {
