@@ -20,6 +20,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.horse.AbstractChestedHorse;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -72,6 +73,8 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     @Unique private double scrapsExtras$leadVelX = 0;
     @Unique private double scrapsExtras$leadVelZ = 0;
     @Unique private float scrapsExtras$leadHeading = Float.NaN;
+    @Unique private boolean scrapsExtras$leadResting = false;
+    @Unique private double scrapsExtras$leadSpeed = 0;
 
 
     // swimmin'
@@ -183,7 +186,7 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
         }
     }
 
-    @Inject(method = "tick", at = @At("Tail"))
+    @Inject(method = "tick", at = @At("TAIL"))
     public void scrapsExtras$reinsTick(CallbackInfo ci) {
         if (!this.level().isClientSide && scrapsExtras$heldByReins) {
             if (!this.isLeashed()) {
@@ -229,6 +232,8 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
             // not held by the reins: reset, and let vanilla handle normal leads and reloading
             scrapsExtras$lastHolderX = Double.NaN;
             scrapsExtras$leadHeading = Float.NaN;
+            scrapsExtras$leadResting = false;
+            scrapsExtras$leadSpeed = 0;
             scrapsExtras$leadVelX = 0;
             scrapsExtras$leadVelZ = 0;
             super.tickLeash();
@@ -246,6 +251,11 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
                 this.getNavigation().moveTo(holder.getX(), holder.getY(), holder.getZ(), scrapsExtras$speedModifier(0.1));
             }
             return;
+        }
+
+        // don't stop to graze while being led
+        if (this.isEating()) {
+            this.setEating(false);
         }
 
         // tuning
@@ -268,15 +278,27 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
         boolean playerMoving = playerSpeed > 0.03;
 
         // player heading
-        if (playerMoving) {
-            scrapsExtras$leadHeading = (float) Math.atan2(-scrapsExtras$leadVelX, scrapsExtras$leadVelZ);
-        } else if (Float.isNaN(scrapsExtras$leadHeading)) {
+        if (Float.isNaN(scrapsExtras$leadHeading)) {
             scrapsExtras$leadHeading = holder.getYRot() * Mth.DEG_TO_RAD;
+        }
+        if (playerMoving) {
+            float targetHeading = (float)  Math.atan2(-scrapsExtras$leadVelX, scrapsExtras$leadVelZ);
+            float diff = Mth.wrapDegrees((targetHeading - scrapsExtras$leadHeading) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
+            float maxTurn = 10.0F * Mth.DEG_TO_RAD;
+            scrapsExtras$leadHeading += Mth.clamp(diff, -maxTurn, maxTurn);
         }
         float yaw = scrapsExtras$leadHeading;
         Vec3 forward = new Vec3(-Mth.sin(yaw), 0, Mth.cos(yaw));
-        Vec3 right = new Vec3(-Mth.cos(yaw), 0, -Mth.sin(yaw));
-        Vec3 spot = holder.position().add(forward.scale(-behind)).add(right.scale(side));
+        Vec3 right = new Vec3(-Mth.cos(yaw), 0, Mth.sin(yaw));
+
+        // stay on player's right side
+        double lateral = (this.getX() - holder.getX()) * right.x + (this.getZ() - holder.getZ()) * right.z;
+        Vec3 spot;
+        if (lateral < -0.3) {
+            spot = holder.position().add(forward.scale(-(behind + 1.5)));
+        } else {
+            spot = holder.position().add(forward.scale(-behind)).add(right.scale(side));
+        }
 
         double dx = spot.x - this.getX();
         double dz = spot.z - this.getZ();
@@ -290,16 +312,47 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
         this.getNavigation().stop();
 
         double correction = (playerMoving ? behindBy : distToSpot) * 0.08;
-        double wanted = Mth.clamp(playerSpeed + correction, 0.0, 0.45);
 
-        if ((!playerMoving && distToSpot < 1.0) || wanted < 0.03) {
-            Vec3 ahead = this.position().add(forward.scale(5.0));
-            this.getLookControl().setLookAt(ahead.x, this.getEyeY(), ahead.z);
+        // speed limits based on distance from player
+        double walkSpeed = 0.12;
+        double maxSpeed = playerMoving ? Math.max(walkSpeed, playerSpeed * 1.25) : walkSpeed;
+        double target = Mth.clamp(playerSpeed + correction, 0.0, Math.min(maxSpeed, 0.45));
+
+        // speed up gently but slow down immediately
+        if (target > scrapsExtras$leadSpeed) {
+            scrapsExtras$leadSpeed = Math.min(target, scrapsExtras$leadSpeed + 0.015);
+        } else {
+            scrapsExtras$leadSpeed = target;
+        }
+        double wanted = scrapsExtras$leadSpeed;
+
+        // once resting / stopped, player must drift further before mount walks again
+        double restDistance = scrapsExtras$leadResting ? 1.6 : 1.0;
+        boolean waitForPlayer = playerMoving && behindBy < -0.5;
+        if ((!playerMoving && distToSpot < restDistance) || target < 0.03 || waitForPlayer) {
+            scrapsExtras$leadResting = true;
+            scrapsExtras$leadSpeed = 0;
+            boolean lookGoalRunning = this.goalSelector.getRunningGoals()
+                    .anyMatch(goal -> goal.getFlags().contains(Goal.Flag.LOOK));
+            if (!lookGoalRunning) {
+                Vec3 ahead = this.position().add(forward.scale(0.5));
+                this.getLookControl().setLookAt(ahead.x, this.getEyeY(), ahead.z);
+            }
             return;
         }
+        scrapsExtras$leadResting = false;
 
         Vec3 aim = playerMoving ? spot.add(forward.scale(lookAhead)) : spot;
         this.getMoveControl().setWantedPosition(aim.x, spot.y, aim.z, scrapsExtras$speedModifier(wanted));
+    }
+
+    // turn off move goals while being led
+    @Override
+    protected void updateControlFlags() {
+        super.updateControlFlags();
+        if (scrapsExtras$heldByReins && this.getLeashHolder() instanceof Player) {
+            this.goalSelector.setControlFlag(Goal.Flag.MOVE, false);
+        }
     }
 
     @Unique
