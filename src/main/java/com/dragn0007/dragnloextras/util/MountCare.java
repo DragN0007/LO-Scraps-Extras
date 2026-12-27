@@ -156,9 +156,7 @@ public class MountCare {
         TraitCapabilityInterface traitCap = mount.getCapability(SECapabilities.TRAIT_CAPABILITY).orElse(null);
         if (ScrapsExtrasCommonConfig.TRAITS_SYSTEM.get() && mount.hasEffect(SEEffects.MEAN.get()) && traitCap.getTrait() == 12) {
             beMeanTick++;
-            if (beMeanTick >= beMeanTargetTick) {
-                beMeanTick = 0;
-            }
+            if (beMeanTick >= beMeanTargetTick) beMeanTick = 0;
         }
     }
 
