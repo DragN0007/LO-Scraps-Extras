@@ -106,7 +106,13 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
         return ScrapsExtrasCommonConfig.SWIMMING.get() ? 1.1D : super.getFluidJumpThreshold();
     }
 
-    // reins / halter lead rope
+    // prevent vanilla "eat" grass behaviour (emote spamming..)
+    @Override
+    public boolean canEatGrass() {
+        return false;
+    }
+
+    // -- reins / halter lead rope --
 
     @Override
     public void dropLeash(boolean broadcast, boolean dropItem) {
