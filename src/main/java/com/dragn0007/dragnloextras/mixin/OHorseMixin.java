@@ -69,9 +69,8 @@ public abstract class OHorseMixin extends AbstractOMount implements ITraitByBree
 
     @Unique
     private MountCare scrapsExtras$care() {
-        if (scrapsExtras$care == null) {
+        if (scrapsExtras$care == null)
             scrapsExtras$care = new MountCare(this, (Object) this instanceof Unicorn ? MountCare.UNICORN : MountCare.HORSE);
-        }
         return scrapsExtras$care;
     }
 
@@ -84,7 +83,6 @@ public abstract class OHorseMixin extends AbstractOMount implements ITraitByBree
     @Unique public void setSickChanceMod(int sickChanceMod) {scrapsExtras$care().becomeSickChanceMod = sickChanceMod;}
     @Unique public void setSickChance(int sickChance) {scrapsExtras$care().becomeSickChance = sickChance;}
 
-
     @Unique public boolean sleepingAsLeader = false;
     @Unique public boolean isSleepingAsLeader() {return this.sleepingAsLeader;}
     @Unique public void setSleepingAsLeader(boolean sleepingAsLeader) {this.sleepingAsLeader = sleepingAsLeader;}
@@ -94,7 +92,6 @@ public abstract class OHorseMixin extends AbstractOMount implements ITraitByBree
     @Unique public void setPregnant(boolean pregnant) {this.pregnant = pregnant;}
     @Unique public int livestockOverhaulScraps$pregnantTick = 0;
     @Unique public int livestockOverhaulScraps$pregnantTick() {return livestockOverhaulScraps$pregnantTick;}
-
     @Unique public void setPregnantTick(int pregnantTick) {}
 
     @Unique public int livestockOverhaulScraps$ageInYearsTick;
@@ -172,16 +169,13 @@ public abstract class OHorseMixin extends AbstractOMount implements ITraitByBree
     @Inject(method = "finalizeSpawn", at = @At("TAIL"))
     private void spawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, SpawnGroupData data, CompoundTag tag, CallbackInfoReturnable<SpawnGroupData> cir) {
         Object self = this;
-        if (self.getClass() == OHorse.class || self.getClass() == Unicorn.class) {
-            scrapsExtras$care().onSpawn();
-        }
+        if (self.getClass() == OHorse.class || self.getClass() == Unicorn.class) scrapsExtras$care().onSpawn();
     }
 
 
     @Unique
     public void setTraitByBreedType() {
         int trait = random.nextInt(Trait.values().length);
-
         if (this.isDraftBreed()) { //more likely to have strong and docile traits
             if (random.nextDouble() <= 0.15) {
                 this.getCapability(SECapabilities.TRAIT_CAPABILITY).ifPresent(cap -> {

@@ -51,9 +51,7 @@ public abstract class ORabbitMixin extends TamableAnimal {
     @Shadow(remap = false) public abstract boolean isMeatBreed();
     @Shadow(remap = false) public abstract boolean isNormalBreed();
 
-    public ORabbitMixin(EntityType<? extends ORabbitMixin> entityType, Level level) {
-        super(entityType, level);
-    }
+    public ORabbitMixin(EntityType<? extends ORabbitMixin> entityType, Level level) {super(entityType, level);}
 
     /**
      * @author who do you think

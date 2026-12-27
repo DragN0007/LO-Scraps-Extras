@@ -69,7 +69,6 @@ public class ForgeEvent {
 
         //syncs the player client back up when they rejoin so they render the correct layers
         if (!target.level().isClientSide) {
-
             target.getCapability(SECapabilities.HALTER_CAPABILITY).ifPresent(cap -> {
                 SENetwork.INSTANCE.send(
                         PacketDistributor.PLAYER.with(() -> (ServerPlayer) event.getEntity()),
@@ -125,14 +124,12 @@ public class ForgeEvent {
                 );
             }
 
-
             target.getCapability(SECapabilities.SPIKE_COLLAR_CAPABILITY).ifPresent(cap -> {
                 SENetwork.INSTANCE.send(
                         PacketDistributor.PLAYER.with(() -> (ServerPlayer) event.getEntity()),
                         new SyncSpikeCollarLayerPacket(target.getId(), cap.hasSpikeCollar())
                 );
             });
-
         }
     }
 

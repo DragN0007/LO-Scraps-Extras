@@ -145,7 +145,6 @@ public abstract class OGoatMixin extends AbstractOMount implements IHungerHolder
         Item hide;
         if (!this.isSheared()) {
             this.dropWoolByColorAndMarking();
-
             if (!ScrapsExtrasCommonConfig.BUTCHERING.get()) {
                 if (!this.isSheared()) {
                     if (ModList.get().isLoaded("tfc")) {
@@ -202,5 +201,4 @@ public abstract class OGoatMixin extends AbstractOMount implements IHungerHolder
             }
         }
     }
-
 }

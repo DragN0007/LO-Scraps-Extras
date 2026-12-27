@@ -54,9 +54,7 @@ public abstract class OSheepMixin extends Animal {
     @Shadow(remap = false) public abstract boolean isFantasticQuality();
     @Shadow(remap = false) public abstract boolean isGreatQuality();
 
-    public OSheepMixin(EntityType<? extends OSheepMixin> entityType, Level level) {
-        super(entityType, level);
-    }
+    public OSheepMixin(EntityType<? extends OSheepMixin> entityType, Level level) {super(entityType, level);}
 
     /**
      * @author who do you think

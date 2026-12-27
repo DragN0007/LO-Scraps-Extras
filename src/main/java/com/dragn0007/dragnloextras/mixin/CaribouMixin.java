@@ -54,52 +54,23 @@ public abstract class CaribouMixin extends AbstractOMount implements IHungerHold
     @Nullable
     public abstract SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @org.jetbrains.annotations.Nullable SpawnGroupData data, @org.jetbrains.annotations.Nullable CompoundTag tag);
 
-    @Shadow
-    public abstract void registerGoals();
-
-    @Unique
-    private MountCare scrapsExtras$care;
+    @Shadow public abstract void registerGoals();
 
     @Unique
     private MountCare scrapsExtras$care() {
         if (scrapsExtras$care == null) scrapsExtras$care = new MountCare(this, MountCare.CARIBOU);
         return scrapsExtras$care;
     }
+    @Unique private MountCare scrapsExtras$care;
+    @Unique public MountCare scrapsExtras$getCare() {return scrapsExtras$care();}
 
     @Unique
     public AnimalCare scrapsExtras$getCare() {
         return scrapsExtras$care();
     }
 
-    @Unique
-    public boolean isHungry() {
-        return scrapsExtras$care().hungry;
-    }
-
-    @Unique
-    public void setHungry(boolean hungry) {
-        scrapsExtras$care().hungry = hungry;
-    }
-
-    @Unique
-    public int livestockOverhaulScraps$hungryTick() {
-        return scrapsExtras$care().hungryTick;
-    }
-
-    @Unique
-    public void setHungerTick(int hungryTick) {
-        scrapsExtras$care().hungryTick = hungryTick;
-    }
-
-    @Unique
-    public void setSickChanceMod(int sickChanceMod) {
-        scrapsExtras$care().becomeSickChanceMod = sickChanceMod;
-    }
-
-    @Unique
-    public void setSickChance(int sickChance) {
-        scrapsExtras$care().becomeSickChance = sickChance;
-    }
+    @Unique public void setSickChanceMod(int sickChanceMod) {scrapsExtras$care().becomeSickChanceMod = sickChanceMod;}
+    @Unique public void setSickChance(int sickChance) {scrapsExtras$care().becomeSickChance = sickChance;}
 
     public CaribouMixin(EntityType<? extends CaribouMixin> entityType, Level level) {
         super(entityType, level);

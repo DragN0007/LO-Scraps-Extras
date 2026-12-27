@@ -40,7 +40,7 @@ public class MountDirtTooltip implements IEntityComponentProvider, IServerDataPr
         int level = data.getInt("DirtLevel");
         String time = formatTicks(data.getInt("DirtierIn"));
         if (level == 0) {
-            tooltip.add(Component.literal("Clean (dirty in " + time + ")"));
+            tooltip.add(Component.literal("Clean (Dirty in: " + time + ")"));
         } else {
             tooltip.add(Component.literal("Dirt Level: " + level + " (dirtier in " + time + ")").withStyle(ChatFormatting.GOLD));
         }
@@ -53,7 +53,5 @@ public class MountDirtTooltip implements IEntityComponentProvider, IServerDataPr
     }
 
     @Override
-    public ResourceLocation getUid() {
-        return UID;
-    }
+    public ResourceLocation getUid() {return UID;}
 }

@@ -55,11 +55,7 @@ public abstract class OCamelMixin extends AbstractOMount implements IHungerHolde
     @Nullable
     public abstract SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @org.jetbrains.annotations.Nullable SpawnGroupData data, @org.jetbrains.annotations.Nullable CompoundTag tag);
 
-    @Shadow
-    public abstract void registerGoals();
-
-    @Unique
-    private MountCare scrapsExtras$care;
+    @Shadow public abstract void registerGoals();
 
     @Unique
     private MountCare scrapsExtras$care() {
@@ -70,34 +66,13 @@ public abstract class OCamelMixin extends AbstractOMount implements IHungerHolde
     @Unique public AnimalCare scrapsExtras$getCare() {return scrapsExtras$care();}
 
     @Unique
-    public boolean isHungry() {
-        return scrapsExtras$care().hungry;
-    }
+    public boolean isHungry() {return scrapsExtras$care().hungry;}
+    @Unique public void setHungry(boolean hungry) {scrapsExtras$care().hungry = hungry;}
+    @Unique public int livestockOverhaulScraps$hungryTick() {return scrapsExtras$care().hungryTick;}
+    @Unique public void setHungerTick(int hungryTick) {scrapsExtras$care().hungryTick = hungryTick;}
 
-    @Unique
-    public void setHungry(boolean hungry) {
-        scrapsExtras$care().hungry = hungry;
-    }
-
-    @Unique
-    public int livestockOverhaulScraps$hungryTick() {
-        return scrapsExtras$care().hungryTick;
-    }
-
-    @Unique
-    public void setHungerTick(int hungryTick) {
-        scrapsExtras$care().hungryTick = hungryTick;
-    }
-
-    @Unique
-    public void setSickChanceMod(int sickChanceMod) {
-        scrapsExtras$care().becomeSickChanceMod = sickChanceMod;
-    }
-
-    @Unique
-    public void setSickChance(int sickChance) {
-        scrapsExtras$care().becomeSickChance = sickChance;
-    }
+    @Unique public void setSickChanceMod(int sickChanceMod) {scrapsExtras$care().becomeSickChanceMod = sickChanceMod;}
+    @Unique public void setSickChance(int sickChance) {scrapsExtras$care().becomeSickChance = sickChance;}
 
     public OCamelMixin(EntityType<? extends OCamelMixin> entityType, Level level) {
         super(entityType, level);
