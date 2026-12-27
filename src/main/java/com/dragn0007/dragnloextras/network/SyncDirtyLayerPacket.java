@@ -29,15 +29,18 @@ public class SyncDirtyLayerPacket {
     }
 
     public static void handle(SyncDirtyLayerPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
-        if (level != null) {
-            net.minecraft.world.entity.Entity entity = level.getEntity(msg.entityId);
-            if (entity != null) {
-                entity.getCapability(SECapabilities.DIRTY_CAPABILITY).ifPresent(cap -> {
-                    cap.setDirty(msg.isDirty);
-                });
+        ctx.get().enqueueWork(() -> {
+            net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+            if (level != null) {
+                net.minecraft.world.entity.Entity entity = level.getEntity(msg.entityId);
+                if (entity != null) {
+                    entity.getCapability(SECapabilities.DIRTY_CAPABILITY).ifPresent(cap -> {
+                        cap.setDirty(msg.isDirty);
+                    });
+                }
             }
-        }
+        });
+        ctx.get().setPacketHandled(true);
     }
 
     public static void syncToTracking(Entity entity, boolean value) {

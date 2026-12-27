@@ -111,15 +111,15 @@ public class FeedBowlBlock extends Block implements SimpleWaterloggedBlock {
                         ((IHungerHolder) animal).setHungerTick(0);
                         ((IHungerHolder) animal).setHungry(false);
                         if (animal.hasEffect(SEEffects.HUNGER.get())) animal.removeEffect(SEEffects.HUNGER.get());
+                        feed--;
                     }
                 }
-
-                level.setBlockAndUpdate(pos, this.getStateForFoodAmount(feed - 1).setValue(FEED, Boolean.TRUE));
             }
         }
 
-        if (feed <= 0) {
-            state.setValue(FEED, Boolean.FALSE);
+        boolean hasFeed = feed > 0;
+        if (feed != this.getFoodAmount(state) || state.getValue(FEED) != hasFeed) {
+            level.setBlockAndUpdate(pos, state.setValue(FOOD_AMOUNT, feed).setValue(FEED, hasFeed));
         }
     }
 

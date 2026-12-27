@@ -6,6 +6,7 @@ import com.dragn0007.dragnlivestock.entities.camel.OCamel;
 import com.dragn0007.dragnlivestock.entities.camel.OCamelBodyLayer;
 import com.dragn0007.dragnlivestock.entities.camel.OCamelModel;
 import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
+import com.dragn0007.dragnlivestock.util.LOTags;
 import com.dragn0007.dragnlivestock.util.LivestockOverhaulCommonConfig;
 import com.dragn0007.dragnloextras.capabilities.*;
 import com.dragn0007.dragnloextras.effects.SEEffects;
@@ -125,7 +126,6 @@ public abstract class OCamelMixin extends AbstractOMount implements DirtyCapabil
         OCamel self = (OCamel) (Object) this;
         this.goalSelector.addGoal(0, new SleepGoal(self));
         this.goalSelector.addGoal(1, new FleeRainGoal(self, 1.2F));
-        this.goalSelector.addGoal(2, new HorseFollowOwnerGoal(self, 1.0D, 2.0F, 2.0F, false));
         this.goalSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, entity ->
                 (entity instanceof Player || entity instanceof Villager || entity instanceof Animal) && !this.isBaby() && this.hasEffect(SEEffects.RABIES.get())
         ));
@@ -271,7 +271,8 @@ public abstract class OCamelMixin extends AbstractOMount implements DirtyCapabil
                     }
 
                     if (ScrapsExtrasCommonConfig.SADDLE_SORE.get()) {
-                        if (this.isSaddled()) {
+                        boolean hasSaddlePad = this.getDecorItem().is(LOTags.Items.DECOR_FOR_O_MOUNTS);
+                        if (this.isSaddled() && !hasSaddlePad) {
                             livestockOverhaulScraps$saddleSoreTick++;
                             if (livestockOverhaulScraps$saddleSoreTick >= 24000) {
                                 if (random.nextDouble() <= 0.75) {

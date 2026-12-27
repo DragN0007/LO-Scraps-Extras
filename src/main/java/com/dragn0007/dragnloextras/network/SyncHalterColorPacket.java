@@ -30,15 +30,18 @@ public class SyncHalterColorPacket {
     }
 
     public static void handle(SyncHalterColorPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
-        if (level != null) {
-            Entity entity = level.getEntity(msg.entityId);
-            if (entity != null) {
-                entity.getCapability(SECapabilities.HALTER_COLOR_CAPABILITY).ifPresent(cap -> {
-                    cap.setHalterColor(DyeColor.byId(msg.halterColor.getId()));
-                });
+        ctx.get().enqueueWork(() -> {
+            net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+            if (level != null) {
+                Entity entity = level.getEntity(msg.entityId);
+                if (entity != null) {
+                    entity.getCapability(SECapabilities.HALTER_COLOR_CAPABILITY).ifPresent(cap -> {
+                        cap.setHalterColor(DyeColor.byId(msg.halterColor.getId()));
+                    });
+                }
             }
-        }
+        });
+        ctx.get().setPacketHandled(true);
     }
 
     public static void syncToTracking(Entity entity, DyeColor value) {

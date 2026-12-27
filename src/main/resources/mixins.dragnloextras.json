@@ -25,7 +25,8 @@
     "OWolfMixin",
     "PSpawnReplacerMixin",
     "SpawnReplacerMixin",
-    "UnicornMixin"
+    "UnicornMixin",
+    "MountLeashOffsetMixin"
   ],
   "injectors": {
     "defaultRequire": 1

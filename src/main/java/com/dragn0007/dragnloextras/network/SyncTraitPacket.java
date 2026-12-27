@@ -29,15 +29,18 @@ public class SyncTraitPacket {
     }
 
     public static void handle(SyncTraitPacket msg, Supplier<NetworkEvent.Context> ctx) {
-        net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
-        if (level != null) {
-            Entity entity = level.getEntity(msg.entityId);
-            if (entity != null) {
-                entity.getCapability(SECapabilities.TRAIT_CAPABILITY).ifPresent(cap -> {
-                    cap.setTrait(msg.trait);
-                });
+        ctx.get().enqueueWork(() -> {
+            net.minecraft.client.multiplayer.ClientLevel level = net.minecraft.client.Minecraft.getInstance().level;
+            if (level != null) {
+                Entity entity = level.getEntity(msg.entityId);
+                if (entity != null) {
+                    entity.getCapability(SECapabilities.TRAIT_CAPABILITY).ifPresent(cap -> {
+                        cap.setTrait(msg.trait);
+                    });
+                }
             }
-        }
+        });
+        ctx.get().setPacketHandled(true);
     }
 
     public static void syncToTracking(Entity entity, int value) {

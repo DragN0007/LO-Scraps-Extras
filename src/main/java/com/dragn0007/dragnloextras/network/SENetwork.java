@@ -7,9 +7,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
+
+import java.util.Optional;
 
 @Mod.EventBusSubscriber(modid = ScrapsExtras.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class SENetwork {
@@ -41,6 +44,9 @@ public class SENetwork {
             INSTANCE.registerMessage(5, SyncSleepingPacket.class, SyncSleepingPacket::encode, SyncSleepingPacket::decode, SyncSleepingPacket::handle);
             INSTANCE.registerMessage(6, SyncSleepingAsLeaderPacket.class, SyncSleepingAsLeaderPacket::encode, SyncSleepingAsLeaderPacket::decode, SyncSleepingAsLeaderPacket::handle);
             INSTANCE.registerMessage(7, SyncSpikeCollarLayerPacket.class, SyncSpikeCollarLayerPacket::encode, SyncSpikeCollarLayerPacket::decode, SyncSpikeCollarLayerPacket::handle);
+            INSTANCE.registerMessage(8, SyncReinsPacket.class, SyncReinsPacket::encode, SyncReinsPacket::decode, SyncReinsPacket::handle);
+            INSTANCE.registerMessage(9, ToggleReinsPacket.class, ToggleReinsPacket::encode, ToggleReinsPacket::decode, ToggleReinsPacket::handle,
+                    Optional.of(NetworkDirection.PLAY_TO_SERVER));
         });
     }
 }
