@@ -10,11 +10,12 @@ import com.dragn0007.dragnloextras.capabilities.SECapabilities;
 import com.dragn0007.dragnloextras.capabilities.TraitCapabilityInterface;
 import com.dragn0007.dragnloextras.network.SyncImmunityPacket;
 import com.dragn0007.dragnloextras.network.SyncTraitPacket;
+import com.dragn0007.dragnloextras.util.AnimalCare;
 import com.dragn0007.dragnloextras.util.BabyTraitHelper;
 import com.dragn0007.dragnloextras.util.MountCare;
 import com.dragn0007.dragnloextras.util.Trait;
+import com.dragn0007.dragnloextras.util.impls.ICareHolder;
 import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
-import com.dragn0007.dragnloextras.util.impls.IMountCareHolder;
 import com.dragn0007.dragnloextras.util.impls.ISickModHolder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -47,7 +48,7 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import javax.annotation.Nullable;
 
 @Mixin(Caribou.class)
-public abstract class CaribouMixin extends AbstractOMount implements DirtyCapabilityInterface, IHungerHolder, ISickModHolder, IMountCareHolder {
+public abstract class CaribouMixin extends AbstractOMount implements IHungerHolder, ISickModHolder, ICareHolder {
 
     @Shadow
     @Nullable
@@ -64,10 +65,9 @@ public abstract class CaribouMixin extends AbstractOMount implements DirtyCapabi
     @Unique public MountCare scrapsExtras$getCare() {return scrapsExtras$care();}
 
     @Unique
-    public boolean isHungry() {return scrapsExtras$care().hungry;}
-    @Unique public void setHungry(boolean hungry) {scrapsExtras$care().hungry = hungry;}
-    @Unique public int livestockOverhaulScraps$hungryTick() {return scrapsExtras$care().hungryTick;}
-    @Unique public void setHungerTick(int hungryTick) {scrapsExtras$care().hungryTick = hungryTick;}
+    public AnimalCare scrapsExtras$getCare() {
+        return scrapsExtras$care();
+    }
 
     @Unique public void setSickChanceMod(int sickChanceMod) {scrapsExtras$care().becomeSickChanceMod = sickChanceMod;}
     @Unique public void setSickChance(int sickChance) {scrapsExtras$care().becomeSickChance = sickChance;}

@@ -60,16 +60,12 @@ public class FeedBowlBlock extends Block implements SimpleWaterloggedBlock {
         return AABB;
     }
 
-    public boolean isRandomlyTicking(BlockState state) {
-        return true;
-    }
-
     public FeedBowlBlock() {
-        super(Properties.copy(Blocks.OAK_PLANKS).pushReaction(PushReaction.DESTROY).noOcclusion().randomTicks());
+        super(Properties.copy(Blocks.OAK_PLANKS).pushReaction(PushReaction.DESTROY).noOcclusion());
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FEED, Boolean.valueOf(false))
                 .setValue(getFoodAmountProperty(), 0)
-                );
+        );
     }
 
     @Nullable
@@ -95,63 +91,30 @@ public class FeedBowlBlock extends Block implements SimpleWaterloggedBlock {
         return true;
     }
 
-    @Override
-    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource randomSource) {
-        super.tick(state, level, pos, randomSource);
-
-        int feed = this.getFoodAmount(state);
-        double range = 8.0;
-        AABB searchBox = new AABB(pos).inflate(range);
-        List<TamableAnimal> nearbyAnimals = level.getEntitiesOfClass(TamableAnimal.class, searchBox);
-
-        for (TamableAnimal animal : nearbyAnimals) {
-            if (feed > 0) {
-                if (animal instanceof IHungerHolder) {
-                    if (((IHungerHolder) animal).isHungry()) {
-                        ((IHungerHolder) animal).setHungerTick(0);
-                        ((IHungerHolder) animal).setHungry(false);
-                        if (animal.hasEffect(SEEffects.HUNGER.get())) animal.removeEffect(SEEffects.HUNGER.get());
-                        feed--;
-                    }
-                }
-            }
-        }
-
-        boolean hasFeed = feed > 0;
-        if (feed != this.getFoodAmount(state) || state.getValue(FEED) != hasFeed) {
-            level.setBlockAndUpdate(pos, state.setValue(FOOD_AMOUNT, feed).setValue(FEED, hasFeed));
-        }
-    }
-
+    // sitting pets eat from a nearby bowl on their own, and walking pets go to it (see PetCare and SeekFoodGoal)
     @Override
     public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult result) {
-         ItemStack stack = player.getItemInHand(hand);
+        ItemStack stack = player.getItemInHand(hand);
 
-         if (this.getFoodAmount(state) < this.getMaxFoodAmount()) {
-             if (stack.is(SETags.Items.KIBBLE)) {
-                 level.setBlockAndUpdate(pos, state.setValue(FEED, Boolean.valueOf(true))
-                         .setValue(FOOD_AMOUNT, Integer.valueOf(getFoodAmount(state) + 10))
-                 );
-                 if (this.getFoodAmount(state) > this.getMaxFoodAmount()) {
-                     level.setBlockAndUpdate(pos, state.setValue(FOOD_AMOUNT, Integer.valueOf(this.getMaxFoodAmount())));
-                 }
-                 level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+        if (this.getFoodAmount(state) < this.getMaxFoodAmount()) {
+            if (stack.is(SETags.Items.KIBBLE)) {
+                level.setBlockAndUpdate(pos, state.setValue(FEED, Boolean.valueOf(true))
+                        .setValue(FOOD_AMOUNT, Math.min(getFoodAmount(state) + ScrapsExtrasCommonConfig.KIBBLE_FILL.get(), getMaxFoodAmount()))
+                );
+                level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
 
-                 if (!player.getAbilities().instabuild) stack.shrink(1);
-                 return InteractionResult.SUCCESS;
-             } else if (stack.is(SETags.Items.HEARTY_KIBBLE)) {
-                 level.setBlockAndUpdate(pos, state.setValue(FEED, Boolean.valueOf(true))
-                         .setValue(FOOD_AMOUNT, Integer.valueOf(getFoodAmount(state) + 25))
-                 );
-                 if (this.getFoodAmount(state) > this.getMaxFoodAmount()) {
-                     level.setBlockAndUpdate(pos, state.setValue(FOOD_AMOUNT, Integer.valueOf(this.getMaxFoodAmount())));
-                 }
-                 level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+                if (!player.getAbilities().instabuild) stack.shrink(1);
+                return InteractionResult.SUCCESS;
+            } else if (stack.is(SETags.Items.HEARTY_KIBBLE)) {
+                level.setBlockAndUpdate(pos, state.setValue(FEED, Boolean.valueOf(true))
+                        .setValue(FOOD_AMOUNT, Math.min(getFoodAmount(state) + ScrapsExtrasCommonConfig.HEARTY_KIBBLE_FILL.get(), getMaxFoodAmount()))
+                );
+                level.playSound(null, pos, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
 
-                 if (!player.getAbilities().instabuild) stack.shrink(1);
-                 return InteractionResult.SUCCESS;
-             }
-         }
+                if (!player.getAbilities().instabuild) stack.shrink(1);
+                return InteractionResult.SUCCESS;
+            }
+        }
 
         return InteractionResult.SUCCESS;
     }

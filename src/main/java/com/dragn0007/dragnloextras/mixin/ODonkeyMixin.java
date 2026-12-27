@@ -4,7 +4,6 @@ import com.dragn0007.dragnlivestock.entities.EntityTypes;
 import com.dragn0007.dragnlivestock.entities.donkey.ODonkey;
 import com.dragn0007.dragnlivestock.entities.horse.OHorse;
 import com.dragn0007.dragnlivestock.entities.horse.OHorseModel;
-import com.dragn0007.dragnlivestock.entities.mule.OMule;
 import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
 import com.dragn0007.dragnlivestock.entities.util.marking_layer.EquineEyeColorOverlay;
 import com.dragn0007.dragnlivestock.entities.util.marking_layer.EquineMarkingOverlay;
@@ -15,12 +14,12 @@ import com.dragn0007.dragnloextras.capabilities.SECapabilities;
 import com.dragn0007.dragnloextras.capabilities.TraitCapabilityInterface;
 import com.dragn0007.dragnloextras.network.SyncImmunityPacket;
 import com.dragn0007.dragnloextras.network.SyncTraitPacket;
+import com.dragn0007.dragnloextras.util.AnimalCare;
 import com.dragn0007.dragnloextras.util.BabyTraitHelper;
 import com.dragn0007.dragnloextras.util.MountCare;
-import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import com.dragn0007.dragnloextras.util.Trait;
+import com.dragn0007.dragnloextras.util.impls.ICareHolder;
 import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
-import com.dragn0007.dragnloextras.util.impls.IMountCareHolder;
 import com.dragn0007.dragnloextras.util.impls.ISickModHolder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -39,8 +38,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
-import net.minecraftforge.fml.ModList;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Overwrite;
 import org.spongepowered.asm.mixin.Shadow;
@@ -55,7 +52,7 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import javax.annotation.Nullable;
 
 @Mixin(ODonkey.class)
-public abstract class ODonkeyMixin extends AbstractOMount implements DirtyCapabilityInterface, IHungerHolder, ISickModHolder, IMountCareHolder {
+public abstract class ODonkeyMixin extends AbstractOMount implements IHungerHolder, ISickModHolder, ICareHolder {
 
     @Shadow(remap = false) public abstract int getEyeVariant();
 
@@ -79,7 +76,7 @@ public abstract class ODonkeyMixin extends AbstractOMount implements DirtyCapabi
         return scrapsExtras$care;
     }
 
-    @Unique public MountCare scrapsExtras$getCare() {return scrapsExtras$care();}
+    @Unique public AnimalCare scrapsExtras$getCare() {return scrapsExtras$care();}
     @Unique public boolean isHungry() {return scrapsExtras$care().hungry;}
     @Unique public void setHungry(boolean hungry) {scrapsExtras$care().hungry = hungry;}
     @Unique public int livestockOverhaulScraps$hungryTick() {return scrapsExtras$care().hungryTick;}

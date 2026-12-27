@@ -3,9 +3,10 @@ package com.dragn0007.dragnloextras.mixin;
 import com.dragn0007.dragnlivestock.entities.mule.OMule;
 import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
 import com.dragn0007.dragnloextras.capabilities.DirtyCapabilityInterface;
+import com.dragn0007.dragnloextras.util.AnimalCare;
 import com.dragn0007.dragnloextras.util.MountCare;
+import com.dragn0007.dragnloextras.util.impls.ICareHolder;
 import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
-import com.dragn0007.dragnloextras.util.impls.IMountCareHolder;
 import com.dragn0007.dragnloextras.util.impls.ISickModHolder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -35,7 +36,7 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import javax.annotation.Nullable;
 
 @Mixin(OMule.class)
-public abstract class OMuleMixin extends AbstractOMount implements DirtyCapabilityInterface, IHungerHolder, ISickModHolder, IMountCareHolder {
+public abstract class OMuleMixin extends AbstractOMount implements IHungerHolder, ISickModHolder, ICareHolder {
 
     @Shadow @Nullable public abstract SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @org.jetbrains.annotations.Nullable SpawnGroupData data, @org.jetbrains.annotations.Nullable CompoundTag tag);
 
@@ -49,7 +50,7 @@ public abstract class OMuleMixin extends AbstractOMount implements DirtyCapabili
         return scrapsExtras$care;
     }
 
-    @Unique public MountCare scrapsExtras$getCare() {return scrapsExtras$care();}
+    @Unique public AnimalCare scrapsExtras$getCare() {return scrapsExtras$care();}
 
     @Unique public boolean isHungry() {return scrapsExtras$care().hungry;}
     @Unique public void setHungry(boolean hungry) {scrapsExtras$care().hungry = hungry;}
@@ -129,4 +130,3 @@ public abstract class OMuleMixin extends AbstractOMount implements DirtyCapabili
         controllers.add(new AnimationController<>(self, "grazeController", 2, state -> MountCare.grazeAnimation(this, state)));
     }
 }
-

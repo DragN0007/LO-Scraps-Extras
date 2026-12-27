@@ -14,6 +14,7 @@ import com.dragn0007.dragnloextras.items.SEItems;
 import com.dragn0007.dragnloextras.network.SyncImmunityPacket;
 import com.dragn0007.dragnloextras.util.BabyTraitHelper;
 import com.dragn0007.dragnloextras.util.BaseImmunityHelper;
+import com.dragn0007.dragnloextras.util.LivestockCare;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
 import com.dragn0007.dragnloextras.util.impls.ISickModHolder;
@@ -102,13 +103,7 @@ public abstract class OCowMixin extends AbstractOMount implements ISickModHolder
 
     @Inject(method = "registerGoals", at = @At("HEAD"))
     public void registerGoals(CallbackInfo ci) {
-        super.registerGoals();
-        OCow self = (OCow) (Object) this;
-        this.goalSelector.addGoal(0, new SleepGoal(self));
-        this.goalSelector.addGoal(1, new FleeRainGoal(self, 1.2F));
-        this.goalSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, entity ->
-                (entity instanceof Player || entity instanceof Villager || entity instanceof Animal) && !this.isBaby() && this.hasEffect(SEEffects.RABIES.get())
-        ));
+        LivestockCare.addGoals(this, this.goalSelector);
     }
 
     @Unique public int livestockOverhaulScraps$sickTick;
@@ -117,18 +112,9 @@ public abstract class OCowMixin extends AbstractOMount implements ISickModHolder
 
     @Inject(method = "tick", at = @At("HEAD"))
     protected void onTick(CallbackInfo ci) {
-        if (!this.level().isClientSide) {
+        LivestockCare.tickSleep(this, this.goalSelector);
 
-            if (ScrapsExtrasCommonConfig.SLEEPING.get()) {
-                SleepingCapabilityInterface sleepingCap;
-                if (this.getCapability(SECapabilities.SLEEPING_CAPABILITY).isPresent()) {
-                    sleepingCap = this.getCapability(SECapabilities.SLEEPING_CAPABILITY).orElse(null);
-                    if (sleepingCap != null && sleepingCap.isSleeping()) {
-                        this.goalSelector.getAvailableGoals().removeIf(goal -> goal.getGoal() instanceof LookAtPlayerGoal);
-//                        this.goalSelector.getAvailableGoals().removeIf(goal -> goal.getGoal() instanceof CattleFollowHerdLeaderGoal);
-                    }
-                }
-            }
+        if (!this.level().isClientSide) {
 
             if (ScrapsExtrasCommonConfig.AILMENT_SYSTEM.get()) {
                 if (livestockOverhaulScraps$becomeSickChanceMod != 0) {
@@ -147,11 +133,6 @@ public abstract class OCowMixin extends AbstractOMount implements ISickModHolder
                 }
 
                 livestockOverhaulScraps$sickTick++;
-                if (livestockOverhaulScraps$sickTick >= 72000) {
-                    if (livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-                        livestockOverhaulScraps$sickTick = 0;
-                    }
-                }
 
                 double range = 5.0;
                 AABB searchBox = this.getBoundingBox().inflate(range);
@@ -176,6 +157,12 @@ public abstract class OCowMixin extends AbstractOMount implements ISickModHolder
                             this.addEffect(new MobEffectInstance(SEEffects.HOOF_ABSCESS.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
                         }
                     }
+                }
+
+                // the sick check above has had its chance; start the next period
+                // (this used to happen before the check, so hoof abscesses never started on their own)
+                if (livestockOverhaulScraps$sickTick >= 72000 && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
+                    livestockOverhaulScraps$sickTick = 0;
                 }
             }
         }
@@ -217,7 +204,6 @@ public abstract class OCowMixin extends AbstractOMount implements ISickModHolder
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void addData(CompoundTag tag, CallbackInfo ci) {
-        super.addAdditionalSaveData(tag);
         tag.putInt("SickChance", this.livestockOverhaulScraps$becomeSickChance);
         tag.putInt("SickChanceMod", this.livestockOverhaulScraps$becomeSickChanceMod);
         tag.putInt("SickTick", this.livestockOverhaulScraps$sickTick);
@@ -226,7 +212,6 @@ public abstract class OCowMixin extends AbstractOMount implements ISickModHolder
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void readData(CompoundTag tag, CallbackInfo ci) {
-        super.readAdditionalSaveData(tag);
         if (tag.contains("SickChance")) {this.livestockOverhaulScraps$becomeSickChance = tag.getInt("SickChance");}
         if (tag.contains("SickChanceMod")) {this.livestockOverhaulScraps$becomeSickChanceMod = tag.getInt("SickChanceMod");}
         if (tag.contains("SickTick")) {this.livestockOverhaulScraps$sickTick = tag.getInt("SickTick");}

@@ -244,6 +244,6 @@
   "tooltip.dragnloextras.halter.tooltip": "Used on an equine / caribou. Sneak + right-click its head with an empty hand to lead it, or Ctrl + right-click its head to take it off.",
   "tooltip.dragnloextras.untreatable.tooltip": "This ailment is / has become untreatable.",
 
-  "config.jade.plugin_dragnloextras.mount_hunger": "Mount Hunger",
-  "config.jade.plugin_dragnloextras.mount_dirt": "Mount Dirtiness"
+  "config.jade.plugin_dragnloextras.mount_hunger": "Animal Hunger",
+  "config.jade.plugin_dragnloextras.mount_dirt": "Animal Dirtiness"
 }

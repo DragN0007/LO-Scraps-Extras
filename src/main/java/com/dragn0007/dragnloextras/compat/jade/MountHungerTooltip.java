@@ -2,9 +2,10 @@ package com.dragn0007.dragnloextras.compat.jade;
 
 import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
 import com.dragn0007.dragnloextras.ScrapsExtras;
+import com.dragn0007.dragnloextras.util.AnimalCare;
 import com.dragn0007.dragnloextras.util.MountCare;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
-import com.dragn0007.dragnloextras.util.impls.IMountCareHolder;
+import com.dragn0007.dragnloextras.util.impls.ICareHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -23,9 +24,9 @@ public class MountHungerTooltip implements IEntityComponentProvider, IServerData
     public void appendServerData(CompoundTag data, EntityAccessor accessor) {
         if (!accessor.getPlayer().isCreative()) return;
         if (!ScrapsExtrasCommonConfig.FEEDING_SYSTEM.get()) return;
-        if (accessor.getEntity() instanceof AbstractOMount mount && mount.isTamed()
-                && mount instanceof IMountCareHolder holder) {
-            MountCare care = holder.scrapsExtras$getCare();
+        if (accessor.getEntity() instanceof ICareHolder holder) {
+            AnimalCare care = holder.scrapsExtras$getCare();
+            if (!care.isTamed()) return;
             data.putInt("Fullness", care.fullness());
             data.putBoolean("Hungry", care.hungry);
         }
