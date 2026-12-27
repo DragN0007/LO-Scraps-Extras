@@ -71,31 +71,17 @@ public abstract class OCowMixin extends AbstractOMount implements ISickModHolder
     @Shadow(remap = false) public abstract boolean isGreatQuality();
 
     @Unique public boolean hungry = false;
-    @Unique public boolean isHungry() {
-        return this.hungry;
-    }
-    @Unique public void setHungry(boolean hungry) {
-        this.hungry = hungry;
-    }
+    @Unique public boolean isHungry() {return this.hungry;}
+    @Unique public void setHungry(boolean hungry) {this.hungry = hungry;}
 
     @Unique
     int livestockOverhaulScraps$becomeSickChanceMod = 0;
-    @Unique
-    public void setSickChanceMod(int sickChanceMod) {
-        this.livestockOverhaulScraps$becomeSickChanceMod = sickChanceMod;
-    }
-
-    @Unique
-    int livestockOverhaulScraps$becomeSickChance = 0;
-    @Unique
-    public void setSickChance(int sickChance) {
-        this.livestockOverhaulScraps$becomeSickChance = sickChance;
-    }
+    @Unique public void setSickChanceMod(int sickChanceMod) {this.livestockOverhaulScraps$becomeSickChanceMod = sickChanceMod;}
+    @Unique int livestockOverhaulScraps$becomeSickChance = 0;
+    @Unique public void setSickChance(int sickChance) {this.livestockOverhaulScraps$becomeSickChance = sickChance;}
     @Unique int livestockOverhaulScraps$becomeSickRand = random.nextInt(100);
 
-    public OCowMixin(EntityType<? extends OCowMixin> entityType, Level level) {
-        super(entityType, level);
-    }
+    public OCowMixin(EntityType<? extends OCowMixin> entityType, Level level) {super(entityType, level);}
 
     /**
      * @author who do you think

@@ -54,16 +54,10 @@ public abstract class FarmGoatMixin extends AbstractOMount implements IHungerHol
 
     @Unique
     public boolean hungry = false;
-    @Unique public boolean isHungry() {
-        return this.hungry;
-    }
-    @Unique public void setHungry(boolean hungry) {
-        this.hungry = hungry;
-    }
+    @Unique public boolean isHungry() {return this.hungry;}
+    @Unique public void setHungry(boolean hungry) {this.hungry = hungry;}
 
-    public FarmGoatMixin(EntityType<? extends FarmGoatMixin> entityType, Level level) {
-        super(entityType, level);
-    }
+    public FarmGoatMixin(EntityType<? extends FarmGoatMixin> entityType, Level level) {super(entityType, level);}
 
     /**
      * @author who do you think
@@ -231,5 +225,4 @@ public abstract class FarmGoatMixin extends AbstractOMount implements IHungerHol
             }
         }
     }
-
 }

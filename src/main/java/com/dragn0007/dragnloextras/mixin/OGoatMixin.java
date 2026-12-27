@@ -100,7 +100,6 @@ public abstract class OGoatMixin extends AbstractOMount implements IHungerHolder
     @Inject(method = "tick", at = @At("HEAD"))
     protected void onTick(CallbackInfo ci) {
         if (!this.level().isClientSide) {
-
             if (ScrapsExtrasCommonConfig.SLEEPING.get()) {
                 SleepingCapabilityInterface sleepingCap;
                 if (this.getCapability(SECapabilities.SLEEPING_CAPABILITY).isPresent()) {
@@ -117,15 +116,12 @@ public abstract class OGoatMixin extends AbstractOMount implements IHungerHolder
     public boolean hurt(DamageSource damageSource, float dmg) {
         if (ScrapsExtrasCommonConfig.AILMENT_SYSTEM.get()) {
             double abrasionChance = dmg / 10;
-
-            if (random.nextDouble() <= abrasionChance) {
+            if (random.nextDouble() <= abrasionChance)
                 this.addEffect(new MobEffectInstance(SEEffects.ABRASION.get(), ScrapsExtrasCommonConfig.INFECTION_TICK.get() + 20, 0, false, false));
-            }
 
             if (ScrapsExtrasCommonConfig.RABIES.get() && random.nextDouble() <= 0.50) {
-                if (damageSource.getEntity() instanceof Animal animal && animal.hasEffect(SEEffects.RABIES.get())) {
+                if (damageSource.getEntity() instanceof Animal animal && animal.hasEffect(SEEffects.RABIES.get()))
                     this.addEffect(new MobEffectInstance(SEEffects.RABIES.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                }
             }
         }
         return super.hurt(damageSource, dmg);
@@ -173,7 +169,6 @@ public abstract class OGoatMixin extends AbstractOMount implements IHungerHolder
         Item hide;
         if (!this.isSheared()) {
             this.dropWoolByColorAndMarking();
-
             if (!ScrapsExtrasCommonConfig.BUTCHERING.get()) {
                 if (!this.isSheared()) {
                     if (ModList.get().isLoaded("tfc")) {
@@ -230,5 +225,4 @@ public abstract class OGoatMixin extends AbstractOMount implements IHungerHolder
             }
         }
     }
-
 }

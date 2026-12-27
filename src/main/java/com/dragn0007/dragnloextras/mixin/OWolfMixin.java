@@ -73,31 +73,18 @@ public abstract class OWolfMixin extends TamableAnimal implements DirtyCapabilit
     @Shadow public abstract InteractionResult mobInteract(Player player, InteractionHand hand);
 
     @Unique public boolean hungry = false;
-    @Unique public boolean isHungry() {
-        return this.hungry;
-    }
-    @Unique public void setHungry(boolean hungry) {
-        this.hungry = hungry;
-    }
+    @Unique public boolean isHungry() {return this.hungry;}
+    @Unique public void setHungry(boolean hungry) {this.hungry = hungry;}
     @Unique public int livestockOverhaulScraps$hungryTick = 0;
     @Unique public void setHungerTick(int hungryTick) {}
 
-    @Unique
-    int livestockOverhaulScraps$becomeSickChanceMod = 0;
-    @Unique
-    public void setSickChanceMod(int sickChanceMod) {
-        this.livestockOverhaulScraps$becomeSickChanceMod = sickChanceMod;
-    }
-
-    @Unique
-    int livestockOverhaulScraps$becomeSickChance = 0;
-    @Unique
-    public void setSickChance(int sickChance) {
-        this.livestockOverhaulScraps$becomeSickChance = sickChance;
-    }
+    @Unique int livestockOverhaulScraps$becomeSickChanceMod = 0;
+    @Unique public void setSickChanceMod(int sickChanceMod) {this.livestockOverhaulScraps$becomeSickChanceMod = sickChanceMod;}
+    @Unique int livestockOverhaulScraps$becomeSickChance = 0;
+    @Unique public void setSickChance(int sickChance) {this.livestockOverhaulScraps$becomeSickChance = sickChance;}
+    @Unique int livestockOverhaulScraps$becomeSickRand = random.nextInt(100);
 
     @Unique int livestockOverhaulScraps$beMeanTargetTick = random.nextInt(24000) + 1200;
-    @Unique int livestockOverhaulScraps$becomeSickRand = random.nextInt(100);
 
     public OWolfMixin(EntityType<? extends OWolfMixin> entityType, Level level) {
         super(entityType, level);

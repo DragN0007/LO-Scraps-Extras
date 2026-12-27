@@ -42,15 +42,10 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     @Shadow(remap = false) public abstract boolean isGroundTied();
     @Shadow public abstract boolean isFemale();
     @Shadow public abstract boolean isMale();
-
     @Shadow public abstract boolean isSaddled();
+    @Shadow public abstract boolean isSaddle(ItemStack itemStack);
 
-    @Shadow
-    public abstract boolean isSaddle(ItemStack itemStack);
-
-    public AbstractOMountMixin(EntityType<? extends AbstractOMountMixin> entityType, Level level) {
-        super(entityType, level);
-    }
+    public AbstractOMountMixin(EntityType<? extends AbstractOMountMixin> entityType, Level level) {super(entityType, level);}
 
     @Unique public boolean hungry = false;
     @Unique public boolean isHungry() {return this.hungry;}
@@ -77,7 +72,6 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     @Unique private double scrapsExtras$leadSpeed = 0;
     @Unique private boolean scrapsExtras$leadGoingAround = false;
 
-
     // swimmin'
     @Override
     public void travel (Vec3 vec3) {
@@ -101,26 +95,20 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
             double vy = movement.y * damping + push;
 
             boolean pushingForward = this.getControllingPassenger() instanceof Player rider && rider.zza > 0;
-            if (this.horizontalCollision && pushingForward) {
-                vy = 0.3;
-            }
+            if (this.horizontalCollision && pushingForward) vy = 0.3;
 
             this.setDeltaMovement(movement.x, vy, movement.z);
         } else if (swimming && this.horizontalCollision && (this.isLeashed() || !this.getNavigation().isDone())) {
             Vec3 movement = this.getDeltaMovement();
             this.setDeltaMovement(movement.x, 0.3, movement.z);
         }
-
         super.travel(vec3);
     }
 
     @Override
-    public double getFluidJumpThreshold() {
-        return ScrapsExtrasCommonConfig.SWIMMING.get() ? 1.1D : super.getFluidJumpThreshold();
-    }
+    public double getFluidJumpThreshold() {return ScrapsExtrasCommonConfig.SWIMMING.get() ? 1.1D : super.getFluidJumpThreshold();}
 
     // reins / halter lead rope
-
     @Override
     public void dropLeash(boolean broadcast, boolean dropItem) {
         if (scrapsExtras$heldByReins && !this.level().isClientSide) {
@@ -134,16 +122,12 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     }
 
     @Override
-    public boolean scrapsExtras$isHeldByReins() {
-        return scrapsExtras$heldByReins;
-    }
+    public boolean scrapsExtras$isHeldByReins() {return scrapsExtras$heldByReins;}
 
     @Override
     public void scrapsExtras$setHeldByReins(boolean held) {
         scrapsExtras$heldByReins = held;
-        if (!this.level().isClientSide) {
-            SyncReinsPacket.syncToTracking(this, held);
-        }
+        if (!this.level().isClientSide) SyncReinsPacket.syncToTracking(this, held);
     }
 
     @Unique
@@ -191,9 +175,7 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     public void scrapsExtras$reinsTick(CallbackInfo ci) {
         if (!this.level().isClientSide && scrapsExtras$heldByReins) {
             if (!this.isLeashed()) {
-                if (scrapsExtras$pendingHolder == null) {
-                    scrapsExtras$setHeldByReins(false);
-                }
+                if (scrapsExtras$pendingHolder == null) scrapsExtras$setHeldByReins(false);
             } else if (!(this.isSaddled() || scrapsExtras$hasHalter()) || this.isVehicle()) {
                 this.dropLeash(true, false);
             }
@@ -249,16 +231,13 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
         // tied to a knot or fence: stay within 3 blocks of it
         if (!(holder instanceof Player)) {
             this.restrictTo(holder.blockPosition(), 3);
-            if (this.distanceTo(holder) > 3.0F) {
+            if (this.distanceTo(holder) > 3.0F)
                 this.getNavigation().moveTo(holder.getX(), holder.getY(), holder.getZ(), scrapsExtras$speedModifier(0.1));
-            }
             return;
         }
 
         // don't stop to graze while being led
-        if (this.isEating()) {
-            this.setEating(false);
-        }
+        if (this.isEating()) this.setEating(false);
 
         // tuning
         double behind = 1.0;     // horse's middle, blocks behind the player

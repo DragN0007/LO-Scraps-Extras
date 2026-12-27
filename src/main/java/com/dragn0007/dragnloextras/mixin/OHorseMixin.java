@@ -72,9 +72,8 @@ public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabil
 
     @Unique
     private MountCare scrapsExtras$care() {
-        if (scrapsExtras$care == null) {
+        if (scrapsExtras$care == null)
             scrapsExtras$care = new MountCare(this, (Object) this instanceof Unicorn ? MountCare.UNICORN : MountCare.HORSE);
-        }
         return scrapsExtras$care;
     }
 
@@ -175,16 +174,13 @@ public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabil
     @Inject(method = "finalizeSpawn", at = @At("TAIL"))
     private void spawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, SpawnGroupData data, CompoundTag tag, CallbackInfoReturnable<SpawnGroupData> cir) {
         Object self = this;
-        if (self.getClass() == OHorse.class || self.getClass() == Unicorn.class) {
-            scrapsExtras$care().onSpawn();
-        }
+        if (self.getClass() == OHorse.class || self.getClass() == Unicorn.class) scrapsExtras$care().onSpawn();
     }
 
 
     @Unique
     public void setTraitByBreedType() {
         int trait = random.nextInt(Trait.values().length);
-
         if (this.isDraftBreed()) { //more likely to have strong and docile traits
             if (random.nextDouble() <= 0.15) {
                 this.getCapability(SECapabilities.TRAIT_CAPABILITY).ifPresent(cap -> {

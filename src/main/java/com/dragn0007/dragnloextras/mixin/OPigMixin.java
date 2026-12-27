@@ -49,9 +49,7 @@ public abstract class OPigMixin extends Animal {
     @Shadow(remap = false) public abstract boolean isMeatBreed();
     @Shadow(remap = false) public abstract boolean isNormalBreed();
 
-    public OPigMixin(EntityType<? extends OPigMixin> entityType, Level level) {
-        super(entityType, level);
-    }
+    public OPigMixin(EntityType<? extends OPigMixin> entityType, Level level) {super(entityType, level);}
 
     /**
      * @author who do you think

@@ -68,9 +68,7 @@ public abstract class UnicornMixin extends AbstractOMount {
     @Shadow(remap = false) public abstract int getSpecies();
     @Shadow(remap = false) public abstract int getHornVariant();
 
-    public UnicornMixin(EntityType<? extends UnicornMixin> entityType, Level level) {
-        super(entityType, level);
-    }
+    public UnicornMixin(EntityType<? extends UnicornMixin> entityType, Level level) {super(entityType, level);}
 
     /**
      * @author who do you think
@@ -84,7 +82,7 @@ public abstract class UnicornMixin extends AbstractOMount {
     // hungry unicorns won't breed (Unicorn.canMate doesn't call the horse's canMate)
     @Inject(method = "canMate", at = @At("HEAD"), cancellable = true)
     public void canMate(Animal animal, CallbackInfoReturnable<Boolean> cir) {
-        if (((IHungerHolder) (Object) this).isHungry()) cir.setReturnValue(false);
+        if (((IHungerHolder) this).isHungry()) cir.setReturnValue(false);
     }
 
     /**
