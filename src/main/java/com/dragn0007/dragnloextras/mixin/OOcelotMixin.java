@@ -9,6 +9,7 @@ import com.dragn0007.dragnloextras.items.SEItems;
 import com.dragn0007.dragnloextras.network.SyncImmunityPacket;
 import com.dragn0007.dragnloextras.network.SyncTraitPacket;
 import com.dragn0007.dragnloextras.util.*;
+import com.dragn0007.dragnloextras.util.impls.ICareHolder;
 import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
 import com.dragn0007.dragnloextras.util.impls.ISickModHolder;
 import com.dragn0007.dragnloextras.util.impls.ITraitByBreedTypeHolder;
@@ -54,39 +55,31 @@ import java.util.List;
 import java.util.Random;
 
 @Mixin(OOcelot.class)
-public abstract class OOcelotMixin extends TamableAnimal implements DirtyCapabilityInterface, ITraitByBreedTypeHolder, IHungerHolder, ISickModHolder {
+public abstract class OOcelotMixin extends TamableAnimal implements DirtyCapabilityInterface, ITraitByBreedTypeHolder, IHungerHolder, ISickModHolder, ICareHolder {
 
     @Shadow(remap = false) public abstract int getVariant();
     @Shadow(remap = false) public abstract boolean isWagging();
 
     @Shadow public abstract InteractionResult mobInteract(Player player, InteractionHand hand);
 
-    @Unique public boolean hungry = false;
-    @Unique public boolean isHungry() {
-        return this.hungry;
-    }
-    @Unique public void setHungry(boolean hungry) {
-        this.hungry = hungry;
-    }
-    @Unique public int livestockOverhaulScraps$hungryTick = 0;
-    @Unique public void setHungerTick(int hungryTick) {}
+    // the shared care system: hunger, hygiene, sickness, spike collars (see PetCare and AnimalCare)
+    @Unique private PetCare scrapsExtras$care;
 
+    // created on first use, because registerGoals runs before this mixin's fields are set up
     @Unique
-    int livestockOverhaulScraps$becomeSickChanceMod = 0;
-    @Unique
-    public void setSickChanceMod(int sickChanceMod) {
-        this.livestockOverhaulScraps$becomeSickChanceMod = sickChanceMod;
+    private PetCare scrapsExtras$care() {
+        if (scrapsExtras$care == null) scrapsExtras$care = new PetCare(this, PetCare.OCELOT);
+        return scrapsExtras$care;
     }
 
-    @Unique
-    int livestockOverhaulScraps$becomeSickChance = 0;
-    @Unique
-    public void setSickChance(int sickChance) {
-        this.livestockOverhaulScraps$becomeSickChance = sickChance;
-    }
+    @Unique public AnimalCare scrapsExtras$getCare() {return scrapsExtras$care();}
 
-    @Unique int livestockOverhaulScraps$beMeanTargetTick = random.nextInt(24000) + 1200;
-    @Unique int livestockOverhaulScraps$becomeSickRand = random.nextInt(100);
+    @Unique public boolean isHungry() {return scrapsExtras$care().hungry;}
+    @Unique public void setHungry(boolean hungry) {scrapsExtras$care().hungry = hungry;}
+    @Unique public int livestockOverhaulScraps$hungryTick() {return scrapsExtras$care().hungryTick;}
+    @Unique public void setHungerTick(int hungryTick) {scrapsExtras$care().hungryTick = hungryTick;}
+    @Unique public void setSickChanceMod(int sickChanceMod) {scrapsExtras$care().becomeSickChanceMod = sickChanceMod;}
+    @Unique public void setSickChance(int sickChance) {scrapsExtras$care().becomeSickChance = sickChance;}
 
     public OOcelotMixin(EntityType<? extends OOcelotMixin> entityType, Level level) {
         super(entityType, level);
@@ -100,259 +93,39 @@ public abstract class OOcelotMixin extends TamableAnimal implements DirtyCapabil
 
     @Inject(method = "registerGoals", at = @At("HEAD"))
     public void registerGoals(CallbackInfo ci) {
-        super.registerGoals();
-        OOcelot self = (OOcelot) (Object) this;
-        this.goalSelector.addGoal(0, new SleepGoal(self));
-        this.goalSelector.addGoal(1, new FleeRainGoal(self, 1.2F));
-        this.goalSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, entity ->
-                (entity instanceof Player || entity instanceof Villager || entity instanceof Animal) && !this.isBaby() && this.hasEffect(SEEffects.RABIES.get())
-        ));
-        this.goalSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, entity ->
-                (entity instanceof Player || entity instanceof Villager || entity instanceof Animal) &&
-                        !this.isBaby() && this.hasEffect(SEEffects.MEAN.get()) && livestockOverhaulScraps$beMeanTick >= livestockOverhaulScraps$beMeanTargetTick
-        ));
+        scrapsExtras$care().addGoals(this.goalSelector);
     }
-
-    @Unique public int livestockOverhaulScraps$dirtyTick;
-    @Unique public int livestockOverhaulScraps$beMeanTick;
-    @Unique public int livestockOverhaulScraps$sickTick;
-    @Unique public int livestockOverhaulScraps$sickModDissipateTick = 72000;
-    @Unique public int livestockOverhaulScraps$heartwormMedTick;
 
     @Inject(method = "tick", at = @At("HEAD"))
     protected void onTick(CallbackInfo ci) {
-        if (!this.level().isClientSide) {
-
-            if (ScrapsExtrasCommonConfig.SLEEPING.get()) {
-                SleepingCapabilityInterface sleepingCap;
-                if (this.getCapability(SECapabilities.SLEEPING_CAPABILITY).isPresent()) {
-                    sleepingCap = this.getCapability(SECapabilities.SLEEPING_CAPABILITY).orElse(null);
-                    if (sleepingCap != null && sleepingCap.isSleeping()) {
-                        this.goalSelector.getAvailableGoals().removeIf(goal -> goal.getGoal() instanceof LookAtPlayerGoal);
-                        this.goalSelector.getAvailableGoals().removeIf(goal -> goal.getGoal() instanceof DogFollowPackLeaderGoal);
-                    }
-                }
-            }
-
-            if (this.isTame()) {
-                if (ScrapsExtrasCommonConfig.AILMENT_SYSTEM.get()) {
-                    if (livestockOverhaulScraps$becomeSickChanceMod != 0) {
-                        livestockOverhaulScraps$sickModDissipateTick--;
-                        if (livestockOverhaulScraps$sickModDissipateTick <= 0) {
-                            livestockOverhaulScraps$becomeSickChance = livestockOverhaulScraps$becomeSickChance - livestockOverhaulScraps$becomeSickChanceMod;
-                            livestockOverhaulScraps$becomeSickChanceMod = 0;
-                            livestockOverhaulScraps$sickModDissipateTick = 72000;
-                        }
-                    }
-
-                    if (livestockOverhaulScraps$becomeSickChance < 0) {
-                        livestockOverhaulScraps$becomeSickChance = 0;
-                    } else if (livestockOverhaulScraps$becomeSickChance > 100) {
-                        livestockOverhaulScraps$becomeSickChance = 100;
-                    }
-
-                    livestockOverhaulScraps$sickTick++;
-                    if (livestockOverhaulScraps$sickTick >= 72000) {
-                        if (livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-                            livestockOverhaulScraps$sickTick = 0;
-                        }
-                    }
-
-                    double range = 5.0;
-                    AABB searchBox = this.getBoundingBox().inflate(range);
-                    List<LivingEntity> nearbyEntities = this.level().getEntitiesOfClass(LivingEntity.class, searchBox);
-
-                    for (LivingEntity target : nearbyEntities) {
-                        if (target == this) continue;
-                        if (random.nextDouble() <= 0.001) {
-                            if (target.hasEffect(SEEffects.MANGE.get()) && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-                                this.addEffect(new MobEffectInstance(SEEffects.MANGE.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                            }
-                            if (target.hasEffect(SEEffects.FLEA_INFESTATION.get()) && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-                                this.addEffect(new MobEffectInstance(SEEffects.FLEA_INFESTATION.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                            }
-                            if (target.hasEffect(SEEffects.RINGWORM.get()) && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-                                this.addEffect(new MobEffectInstance(SEEffects.RINGWORM.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                            }
-                            if (target.hasEffect(SEEffects.RABIES.get()) && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-                                this.addEffect(new MobEffectInstance(SEEffects.RABIES.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                            }
-                        }
-                    }
-
-                    if (ScrapsExtrasCommonConfig.EAR_INFECTION.get()) {
-                        if (livestockOverhaulScraps$sickTick >= 72000 && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-                            if (random.nextDouble() <= 0.05) {
-                                this.addEffect(new MobEffectInstance(SEEffects.EAR_INFECTION.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                            }
-                        }
-                    }
-
-                    if (ScrapsExtrasCommonConfig.MANGE.get()) {
-                        if (livestockOverhaulScraps$sickTick >= 72000 && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-                            if (random.nextDouble() <= 0.05) {
-                                this.addEffect(new MobEffectInstance(SEEffects.MANGE.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                            }
-                        }
-                    }
-
-                    if (ScrapsExtrasCommonConfig.FLEA_INFESTATION.get()) {
-                        if (livestockOverhaulScraps$sickTick >= 72000 && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-                            if (random.nextDouble() <= 0.05) {
-                                this.addEffect(new MobEffectInstance(SEEffects.FLEA_INFESTATION.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                            }
-                        }
-                    }
-
-                    if (ScrapsExtrasCommonConfig.RINGWORM.get()) {
-                        if (livestockOverhaulScraps$sickTick >= 72000 && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-                            if (random.nextDouble() <= 0.03) {
-                                this.addEffect(new MobEffectInstance(SEEffects.RINGWORM.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                            }
-                        }
-                    }
-
-                    if (ScrapsExtrasCommonConfig.HEARTWORMS.get()) {
-                        if (livestockOverhaulScraps$heartwormMedTick >= 0)
-                            livestockOverhaulScraps$heartwormMedTick--;
-
-                        if (livestockOverhaulScraps$heartwormMedTick < ScrapsExtrasCommonConfig.HEARTWORM_MED_GRACE.get() &&
-                                livestockOverhaulScraps$sickTick >= 72000 && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-                            if (random.nextDouble() <= 0.05) {
-                                this.addEffect(new MobEffectInstance(SEEffects.HEARTWORMS.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                            }
-                        }
-                    }
-                }
-
-                if (ScrapsExtrasCommonConfig.FEEDING_SYSTEM.get()) {
-                    if (!this.isHungry()) {
-                        livestockOverhaulScraps$hungryTick++;
-                        if (livestockOverhaulScraps$hungryTick >= ScrapsExtrasCommonConfig.DOG_FEED_TICK.get()) {
-                            this.setHungry(true);
-                            this.addEffect(new MobEffectInstance(SEEffects.HUNGER.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                            livestockOverhaulScraps$hungryTick = 0;
-                        }
-                    }
-                }
-            }
-        }
-
-        TraitCapabilityInterface traitCap = this.getCapability(SECapabilities.TRAIT_CAPABILITY).orElse(null);
-        if (ScrapsExtrasCommonConfig.TRAITS_SYSTEM.get() && this.hasEffect(SEEffects.MEAN.get()) && traitCap.getTrait() == 12) {
-            livestockOverhaulScraps$beMeanTick++;
-            if (livestockOverhaulScraps$beMeanTick >= livestockOverhaulScraps$beMeanTargetTick) {
-                livestockOverhaulScraps$beMeanTick = 0;
-            }
-        }
+        scrapsExtras$care().tick(this.goalSelector);
     }
 
     @Inject(method = "hurt", at = @At("HEAD"))
     public void hurt(DamageSource damageSource, float dmg, CallbackInfoReturnable<Boolean> cir) {
-        super.hurt(damageSource, dmg);
-
-        if (ScrapsExtrasCommonConfig.AILMENT_SYSTEM.get()) {
-            if (livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-
-                double abrasionChance = dmg / 10;
-
-                if (random.nextDouble() <= abrasionChance) {
-                    this.addEffect(new MobEffectInstance(SEEffects.ABRASION.get(), ScrapsExtrasCommonConfig.INFECTION_TICK.get() + 20, 0, false, false));
-                }
-
-                if (ScrapsExtrasCommonConfig.RABIES.get()) {
-                    if (damageSource.getEntity() instanceof Animal && random.nextDouble() <= 0.02) {
-                        this.addEffect(new MobEffectInstance(SEEffects.RABIES.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                    }
-                    if (damageSource.getEntity() instanceof Animal animal && animal.hasEffect(SEEffects.RABIES.get())) {
-                        this.addEffect(new MobEffectInstance(SEEffects.RABIES.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                    }
-                }
-            }
-        }
+        scrapsExtras$care().hurt(damageSource, dmg);
     }
 
+    // care items (brush, kibble, heartworm medicine); anything else goes on to the pet's own right-click
     @Inject(method = "mobInteract", at = @At("HEAD"), cancellable = true)
     public void mobInteract(Player player, InteractionHand hand, CallbackInfoReturnable<InteractionResult> cir) {
-        ItemStack itemstack = player.getItemInHand(hand);
-        Item item = itemstack.getItem();
-
-        if (!this.level().isClientSide) {
-            if (itemstack.is(SEItems.KIBBLE.get())) {
-                this.livestockOverhaulScraps$hungryTick = 0;
-                if (this.isHungry()) {
-                    this.setHungry(false);
-                }
-                if (this.hasEffect(SEEffects.HUNGER.get())) {
-                    this.removeEffect(SEEffects.HUNGER.get());
-                }
-                if (!player.getAbilities().instabuild) itemstack.shrink(1);
-                this.playSound(SoundEvents.GENERIC_EAT, 0.5f, 1f);
-                cir.setReturnValue(InteractionResult.sidedSuccess(this.level().isClientSide()));
-            } else if (itemstack.is(SEItems.HEARTY_KIBBLE.get())) {
-                this.livestockOverhaulScraps$hungryTick = 0;
-                if (this.isHungry()) {
-                    this.setHungry(false);
-                }
-                if (this.hasEffect(SEEffects.HUNGER.get())) {
-                    this.removeEffect(SEEffects.HUNGER.get());
-                }
-                this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 12000, 0, false, false));
-                this.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 12000, 0, false, false));
-                this.setSickChanceMod(livestockOverhaulScraps$becomeSickChanceMod - 25);
-                livestockOverhaulScraps$becomeSickChance = livestockOverhaulScraps$becomeSickChanceMod;
-                if (livestockOverhaulScraps$becomeSickChance < 0) {
-                    livestockOverhaulScraps$becomeSickChance = 0;
-                }
-                if (!player.getAbilities().instabuild) itemstack.shrink(1);
-                this.playSound(SoundEvents.GENERIC_EAT, 0.5f, 1f);
-                cir.setReturnValue(InteractionResult.sidedSuccess(this.level().isClientSide()));
-            }
-
-            if (itemstack.is(SEItems.HEARTWORM_MEDICINE.get())) {
-                livestockOverhaulScraps$heartwormMedTick = ScrapsExtrasCommonConfig.HEARTWORM_MED_GRACE.get();
-                cir.setReturnValue(InteractionResult.sidedSuccess(this.level().isClientSide()));
-            }
-        }
-
-//        cir.setReturnValue(super.mobInteract(player, hand));
+        InteractionResult result = scrapsExtras$care().interact(player, hand);
+        if (result != null) cir.setReturnValue(result);
     }
 
     @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
     private void addData(CompoundTag tag, CallbackInfo ci) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("DirtyTick", this.livestockOverhaulScraps$dirtyTick);
-        tag.putInt("MeanTick", this.livestockOverhaulScraps$beMeanTick);
-        tag.putInt("HungerTick", this.livestockOverhaulScraps$hungryTick);
-        tag.putInt("SickChance", this.livestockOverhaulScraps$becomeSickChance);
-        tag.putInt("SickChanceMod", this.livestockOverhaulScraps$becomeSickChanceMod);
-        tag.putInt("SickTick", this.livestockOverhaulScraps$sickTick);
-        tag.putInt("HeartwormMedTick", this.livestockOverhaulScraps$heartwormMedTick);
-        tag.putBoolean("Hungry", this.isHungry());
+        scrapsExtras$care().save(tag);
     }
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void readData(CompoundTag tag, CallbackInfo ci) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("DirtyTick")) {this.livestockOverhaulScraps$dirtyTick = tag.getInt("DirtyTick");}
-        if (tag.contains("MeanTick")) {this.livestockOverhaulScraps$beMeanTick = tag.getInt("MeanTick");}
-        if (tag.contains("HungerTick")) {this.livestockOverhaulScraps$hungryTick = tag.getInt("HungerTick");}
-        if (tag.contains("SickChance")) {this.livestockOverhaulScraps$becomeSickChance = tag.getInt("SickChance");}
-        if (tag.contains("SickChanceMod")) {this.livestockOverhaulScraps$becomeSickChanceMod = tag.getInt("SickChanceMod");}
-        if (tag.contains("SickTick")) {this.livestockOverhaulScraps$sickTick = tag.getInt("SickTick");}
-        if (tag.contains("HeartwormMedTick")) {this.livestockOverhaulScraps$heartwormMedTick = tag.getInt("HeartwormMedTick");}
-        if (tag.contains("Hungry")) this.setHungry(tag.getBoolean("Hungry"));
+        scrapsExtras$care().load(tag);
     }
 
     @Inject(method = "finalizeSpawn", at = @At("TAIL"))
     private void spawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, SpawnGroupData data, CompoundTag tag, CallbackInfoReturnable<SpawnGroupData> cir) {
-        Random random = new Random();
-        CompoundTag nbt = this.getPersistentData();
-        if (!nbt.getBoolean("loextras_initialized") || !nbt.contains("loextras_initialized")) {
-            BaseImmunityHelper.setBaseImmunity(this);
-            BaseTraitHelper.setBaseTrait(this, false);
-            nbt.putBoolean("loextras_initialized", true);
-        }
+        scrapsExtras$care().onSpawn();
     }
 
     @Inject(method = "predicate", at = @At("HEAD"), remap = false, cancellable = true)
@@ -463,5 +236,4 @@ public abstract class OOcelotMixin extends TamableAnimal implements DirtyCapabil
         kitten.setGender(random.nextInt(OOcelot.Gender.values().length));
         return kitten;
     }
-
 }

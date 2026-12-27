@@ -19,7 +19,6 @@ public class ScrapsExtrasCommonConfig {
     public static final ForgeConfigSpec.ConfigValue<Integer> HUNGRY_IMMUNITY_DAMPER_TICK;
     public static final ForgeConfigSpec.ConfigValue<Integer> MAX_TROUGH_FEED_AMOUNT;
     public static final ForgeConfigSpec.ConfigValue<Integer> MAX_BOWL_FEED_AMOUNT;
-    public static final ForgeConfigSpec.ConfigValue<Integer> MAX_TROUGH_RANGE;
     public static final ForgeConfigSpec.ConfigValue<Integer> MAX_BOWL_RANGE;
     public static final ForgeConfigSpec.BooleanValue GRAZING;
     public static final ForgeConfigSpec.BooleanValue GRAZE_WHILE_GROUND_TIED;
@@ -29,6 +28,8 @@ public class ScrapsExtrasCommonConfig {
     public static final ForgeConfigSpec.IntValue GRASS_FILL;
     public static final ForgeConfigSpec.IntValue GRAIN_FEED_FILL;
     public static final ForgeConfigSpec.IntValue HEARTY_GRAIN_FEED_FILL;
+    public static final ForgeConfigSpec.IntValue KIBBLE_FILL;
+    public static final ForgeConfigSpec.IntValue HEARTY_KIBBLE_FILL;
     public static final ForgeConfigSpec.IntValue GRASS_FILL_LIMIT;
     public static final ForgeConfigSpec.IntValue SEEK_FOOD_BELOW;
     public static final ForgeConfigSpec.IntValue TROUGH_SEARCH_RADIUS;
@@ -121,9 +122,7 @@ public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_GROWTH_TIME;
                 .define("Max Food in Trough", 200);
         MAX_BOWL_FEED_AMOUNT = BUILDER.comment("The maximum amount of food in a Bowl. Default is 50. Range: 1 - 500")
                 .define("Max Food in Bowl", 50);
-        MAX_TROUGH_RANGE = BUILDER.comment("The maximum range a Trough can feed grain-eating animals. Default is 64.")
-                .define("Max Trough Range", 64);
-        MAX_BOWL_RANGE = BUILDER.comment("The maximum range a Bowl can feed kibble-eating animals. Default is 16.")
+        MAX_BOWL_RANGE = BUILDER.comment("How far (in blocks) a hungry pet looks for a Bowl. A pet that's sitting eats from a Bowl this close without moving. Default is 16.")
                 .define("Max Bowl Range", 16);
         GRAZING = BUILDER.comment("Should grazing animals, such as horses for example, be able to \"graze\" on grass so they don't starve?")
                 .define("Herbivores Can Graze", true);
@@ -137,6 +136,10 @@ public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_GROWTH_TIME;
                 .defineInRange("Grain Feed Fill Amount", 25, 1, 100);
         HEARTY_GRAIN_FEED_FILL = BUILDER.comment("How much one Hearty Grain Feed fills a mount's hunger meter (out of 100), by hand or in a trough. Default is 50.")
                 .defineInRange("Hearty Grain Feed Fill Amount", 50, 1, 100);
+        KIBBLE_FILL = BUILDER.comment("How much one Kibble fills a pet's hunger meter (out of 100), by hand or in a bowl. Default is 25.")
+                .defineInRange("Kibble Fill Amount", 25, 1, 100);
+        HEARTY_KIBBLE_FILL = BUILDER.comment("How much one Hearty Kibble fills a pet's hunger meter (out of 100), by hand or in a bowl. Default is 50.")
+                .defineInRange("Hearty Kibble Fill Amount", 50, 1, 100);
         GRASS_FILL_LIMIT = BUILDER.comment("How full grass alone can make a mount (out of 100). Grain always fills it to 100. Default is 80.")
                 .defineInRange("Grass Fill Limit", 80, 1, 100);
         SEEK_FOOD_BELOW = BUILDER.comment("Mounts go looking for grass or a trough once their hunger meter is at or below this (out of 100). Default is 60.")
@@ -149,19 +152,19 @@ public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_GROWTH_TIME;
                 .defineInRange("Graze Instead Of Grain Chance", 25, 0, 100);
         EATING_TIME = BUILDER.comment("How long (in ticks) a mount stands and eats each bite. Default is 40 (2 seconds).")
                 .defineInRange("Eating Time", 40, 1, 200);
-        HORSE_FOOD = BUILDER.define("Equines Need Food", true);
+        HORSE_FOOD = BUILDER.comment("Do horses, donkeys, mules, camels and caribou get hungry?").define("Equines Need Food", true);
         HORSE_FEED_TICK = BUILDER.comment("The amount of time at which a equine/ camel/ caribou needs to be fed. Default is 48000 ticks.")
                 .define("Equine/ Camel/ Caribou Feed Tick", 48000);
-        DOG_FOOD = BUILDER.define("Dogs Need Food", true);
+        DOG_FOOD = BUILDER.comment("Do dogs get hungry?").define("Dogs Need Food", true);
         DOG_FEED_TICK = BUILDER.comment("The amount of time at which a dog needs to be fed. Default is 48000 ticks.")
                 .define("Dog Feed Tick", 48000);
-        WOLF_FOOD = BUILDER.define("Wolves Need Food", true);
+        WOLF_FOOD = BUILDER.comment("Do wolves get hungry?").define("Wolves Need Food", true);
         WOLF_FEED_TICK = BUILDER.comment("The amount of time at which a wolf needs to be fed. Default is 72000 ticks.")
                 .define("Wolf Feed Tick", 72000);
-        CAT_FOOD = BUILDER.define("Cats Need Food", true);
+        CAT_FOOD = BUILDER.comment("Do cats get hungry?").define("Cats Need Food", true);
         CAT_FEED_TICK = BUILDER.comment("The amount of time at which a cat needs to be fed. Default is 48000 ticks.")
                 .define("Cat Feed Tick", 48000);
-        OCELOT_FOOD = BUILDER.define("Ocelots Need Food", true);
+        OCELOT_FOOD = BUILDER.comment("Do ocelots get hungry?").define("Ocelots Need Food", true);
         OCELOT_FEED_TICK = BUILDER.comment("The amount of time at which an ocelot needs to be fed. Default is 72000 ticks.")
                 .define("Ocelot Feed Tick", 72000);
         BUILDER.pop();

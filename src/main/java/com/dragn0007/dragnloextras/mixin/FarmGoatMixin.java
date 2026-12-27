@@ -8,6 +8,7 @@ import com.dragn0007.dragnloextras.capabilities.SleepingCapabilityInterface;
 import com.dragn0007.dragnloextras.effects.SEEffects;
 import com.dragn0007.dragnloextras.entity.ai.FleeRainGoal;
 import com.dragn0007.dragnloextras.entity.ai.SleepGoal;
+import com.dragn0007.dragnloextras.util.LivestockCare;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
 import net.minecraft.resources.ResourceLocation;
@@ -89,46 +90,17 @@ public abstract class FarmGoatMixin extends AbstractOMount implements IHungerHol
 
     @Inject(method = "registerGoals", at = @At("HEAD"))
     public void registerGoals(CallbackInfo ci) {
-        super.registerGoals();
-        FarmGoat self = (FarmGoat) (Object) this;
-        this.goalSelector.addGoal(0, new SleepGoal(self));
-        this.goalSelector.addGoal(1, new FleeRainGoal(self, 1.2F));
-        this.goalSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, entity ->
-                (entity instanceof Player || entity instanceof Villager || entity instanceof Animal) && !this.isBaby() && this.hasEffect(SEEffects.RABIES.get())
-        ));
+        LivestockCare.addGoals(this, this.goalSelector);
     }
 
     @Inject(method = "tick", at = @At("HEAD"))
     protected void onTick(CallbackInfo ci) {
-        if (!this.level().isClientSide) {
-
-            if (ScrapsExtrasCommonConfig.SLEEPING.get()) {
-                SleepingCapabilityInterface sleepingCap;
-                if (this.getCapability(SECapabilities.SLEEPING_CAPABILITY).isPresent()) {
-                    sleepingCap = this.getCapability(SECapabilities.SLEEPING_CAPABILITY).orElse(null);
-                    if (sleepingCap != null && sleepingCap.isSleeping()) {
-                        this.goalSelector.getAvailableGoals().removeIf(goal -> goal.getGoal() instanceof LookAtPlayerGoal);
-                    }
-                }
-            }
-        }
+        LivestockCare.tickSleep(this, this.goalSelector);
     }
 
     @Override
     public boolean hurt(DamageSource damageSource, float dmg) {
-        if (ScrapsExtrasCommonConfig.AILMENT_SYSTEM.get()) {
-            double abrasionChance = dmg / 10;
-
-            if (random.nextDouble() <= abrasionChance) {
-                this.addEffect(new MobEffectInstance(SEEffects.ABRASION.get(), ScrapsExtrasCommonConfig.INFECTION_TICK.get() + 20, 0, false, false));
-            }
-
-            if (ScrapsExtrasCommonConfig.RABIES.get() && random.nextDouble() <= 0.50) {
-                if (damageSource.getEntity() instanceof Animal animal && animal.hasEffect(SEEffects.RABIES.get())) {
-                    this.addEffect(new MobEffectInstance(SEEffects.RABIES.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
-                }
-            }
-        }
+        LivestockCare.hurt(this, damageSource, dmg);
         return super.hurt(damageSource, dmg);
     }
 

@@ -1,16 +1,13 @@
 package com.dragn0007.dragnloextras.entity.ai;
 
-import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
-import com.dragn0007.dragnloextras.blocks.custom.FeedTroughBlock;
-import com.dragn0007.dragnloextras.capabilities.SECapabilities;
-import com.dragn0007.dragnloextras.capabilities.SleepingCapabilityInterface;
-import com.dragn0007.dragnloextras.util.MountCare;
+import com.dragn0007.dragnloextras.util.AnimalCare;
 import com.dragn0007.dragnloextras.util.SETags;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
-import com.dragn0007.dragnloextras.util.impls.IReinsHolder;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
@@ -25,30 +22,26 @@ import java.util.EnumSet;
 // will prefer grain over grass, but will occasionally graze when grass is nearby
 public class SeekFoodGoal extends Goal {
 
-    // how far up/down it looks for food
-    private static final int VERTICAL_RANGE = 3;
-    // troughs: measured from the edge of its body (hitbox), so it works for mounts of any size
-    private static final double TROUGH_REACH = 1.0;
-    // a big mount can't always get right up to a solid block, so its path to a trough may end up to 2 blocks away
-    private static final int TROUGH_PATH_ACCURACY = 2;
-    // DEBUG: prints what happens on the way to a trough. Set to false once troughs work.
-    private static final boolean DEBUG_TROUGH = true;
+    // how close it needs to be to eat. Feeders are measured from the edge of its body, so it works for any size.
+    private static final double FEEDER_REACH = 1.0;
     private static final double GRASS_REACH = 1.5;
-    // gives up if it can't get there fast enough (10 sec)
+    // a big animal can't always get right up to a solid feeder, so its path may end up to 2 blocks away
+    private static final int FEEDER_PATH_ACCURACY = 2;
+    // gives up if it can't get there in time (10 seconds)
     private static final int GIVE_UP_TICKS = 200;
 
-    private enum Food { GRAIN, GRASS }
+    private enum Food { FEEDER, GRASS }
 
-    private final AbstractOMount mount;
-    private final MountCare care;
+    private final PathfinderMob mob;
+    private final AnimalCare care;
     private final double speed;
     @Nullable private BlockPos target;
     private Food food;
     private int travelTicks;
     private int eatTicks;
 
-    public SeekFoodGoal(AbstractOMount mount, MountCare care, double speed) {
-        this.mount = mount;
+    public SeekFoodGoal(PathfinderMob mob, AnimalCare care, double speed) {
+        this.mob = mob;
         this.care = care;
         this.speed = speed;
         this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
@@ -56,16 +49,15 @@ public class SeekFoodGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (!ScrapsExtrasCommonConfig.FEEDING_SYSTEM.get() || !care.wantsFood()) return false;
-        if (!isFreeToEat()) return false;
-        // don't search every single tick
-        if (mount.getRandom().nextInt(reducedTickDelay(40)) != 0) return false;
+        if (!care.wantsFood() || !care.canGoForFood()) return false;
+        // don't search every tick
+        if (mob.getRandom().nextInt(reducedTickDelay(40)) != 0) return false;
         return pickTarget();
     }
 
     @Override
     public boolean canContinueToUse() {
-        return target != null && isFreeToEat() && (eatTicks > 0 || travelTicks < GIVE_UP_TICKS) && isStillFood(target);
+        return target != null && care.canGoForFood() && (eatTicks > 0 || travelTicks < GIVE_UP_TICKS) && isStillFood(target);
     }
 
     @Override
@@ -78,12 +70,11 @@ public class SeekFoodGoal extends Goal {
 
     @Override
     public void stop() {
-        if (DEBUG_TROUGH && food == Food.GRAIN && target != null && eatTicks == 0) System.out.println("[SeekFood] gave up on the trough at " + target.toShortString());
         care.seekingFood = false;
         target = null;
         eatTicks = 0;
-        mount.setEating(false);
-        mount.getNavigation().stop();
+        care.setEatingAnimation(false);
+        mob.getNavigation().stop();
     }
 
     @Override
@@ -94,28 +85,29 @@ public class SeekFoodGoal extends Goal {
     @Override
     public void tick() {
         if (target == null) return;
-        mount.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
+        mob.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
 
-        // eating: stand still, then take bite
+        // eating: stand still with the eating flag on, then take the bite
         if (eatTicks > 0) {
             eatTicks--;
             if (eatTicks == 0) {
                 eat();
-                // grazing
+                // grazing: keep going to the next grass until grass can't fill it any more
                 if (food == Food.GRASS && care.canGraze() && pickNextGrass()) {
                     travelTicks = 0;
                     moveToTarget();
                 } else {
-                    target = null;
+                    target = null; // done; the goal stops and can pick new food later
                 }
             }
             return;
         }
 
+        // walking there
         travelTicks++;
-        if (isCloseEnough()) {
-            mount.getNavigation().stop();
-            mount.setEating(true);
+        if (isCloseEnough(target)) {
+            mob.getNavigation().stop();
+            care.setEatingAnimation(true); // the future grazing animation plays while this is on
             eatTicks = ScrapsExtrasCommonConfig.EATING_TIME.get();
         } else if (travelTicks % 20 == 0) {
             moveToTarget();
@@ -125,16 +117,17 @@ public class SeekFoodGoal extends Goal {
     // -- choosing food --
 
     private boolean pickTarget() {
-        if (mount.isGroundTied()) {
+        if (care.staysPut()) {
+            // can't walk (ground-tied): only grass it can already reach
             food = Food.GRASS;
             return pickNextGrass();
         }
-        BlockPos trough = ScrapsExtrasCommonConfig.SEEK_FOOD.get() ? findNearest(ScrapsExtrasCommonConfig.TROUGH_SEARCH_RADIUS.get(), this::isTroughWithFeed) : null;
-        BlockPos grass = ScrapsExtrasCommonConfig.GRAZING.get() && care.canGraze() ? findNearest(ScrapsExtrasCommonConfig.GRASS_SEARCH_RADIUS.get(), this::isEdibleGrass) : null;
+        BlockPos feeder = ScrapsExtrasCommonConfig.SEEK_FOOD.get() ? care.findNearest(care.feederSearchRadius(), this::isFeederWithFood) : null;
+        BlockPos grass = care.canGraze() ? care.findNearest(ScrapsExtrasCommonConfig.GRASS_SEARCH_RADIUS.get(), this::isEdibleGrass) : null;
 
-        if (trough != null && (grass == null || mount.getRandom().nextInt(100) >= ScrapsExtrasCommonConfig.GRAZE_ANYWAY_CHANCE.get())) {
-            target = trough;
-            food = Food.GRAIN;
+        if (feeder != null && (grass == null || mob.getRandom().nextInt(100) >= ScrapsExtrasCommonConfig.GRAZE_ANYWAY_CHANCE.get())) {
+            target = feeder;
+            food = Food.FEEDER;
         } else if (grass != null) {
             target = grass;
             food = Food.GRASS;
@@ -145,95 +138,58 @@ public class SeekFoodGoal extends Goal {
     }
 
     private boolean pickNextGrass() {
-        if (!ScrapsExtrasCommonConfig.GRAZING.get() || !care.canGraze()) {
+        if (!care.canGraze()) {
             target = null;
-        } else if (mount.isGroundTied()) {
-            target = findNearest(1, pos -> isEdibleGrass(pos) && isCloseEnough(pos));
+        } else if (care.staysPut()) {
+            target = care.findNearest(1, pos -> isEdibleGrass(pos) && isCloseEnough(pos));
         } else {
-            target = findNearest(ScrapsExtrasCommonConfig.GRASS_SEARCH_RADIUS.get(), this::isEdibleGrass);
+            target = care.findNearest(ScrapsExtrasCommonConfig.GRASS_SEARCH_RADIUS.get(), this::isEdibleGrass);
         }
         return target != null;
     }
 
-    @Nullable
-    private BlockPos findNearest(int radius, java.util.function.Predicate<BlockPos> isFood) {
-        BlockPos center = mount.blockPosition();
-        BlockPos nearest = null;
-        double nearestDist = Double.MAX_VALUE;
-        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -VERTICAL_RANGE, -radius), center.offset(radius, VERTICAL_RANGE, radius))) {
-            if (!isFood.test(pos)) continue;
-            double dist = pos.distSqr(center);
-            if (dist < nearestDist) {
-                nearestDist = dist;
-                nearest = pos.immutable();
-            }
-        }
-        return nearest;
-    }
-
     private boolean isStillFood(BlockPos pos) {
-        return food == Food.GRAIN ? isTroughWithFeed(pos) : isEdibleGrass(pos);
+        return food == Food.FEEDER ? isFeederWithFood(pos) : isEdibleGrass(pos);
     }
 
-    private boolean isTroughWithFeed(BlockPos pos) {
-        BlockState state = mount.level().getBlockState(pos);
-        return state.is(SETags.Blocks.FEED_TROUGHS) && state.getBlock() instanceof FeedTroughBlock trough && trough.getFoodAmount(state) > 0;
+    private boolean isFeederWithFood(BlockPos pos) {
+        return care.foodIn(mob.level().getBlockState(pos)) > 0;
     }
 
     // a grass block with room to stand on it
     private boolean isEdibleGrass(BlockPos pos) {
-        Level level = mount.level();
+        Level level = mob.level();
         return level.getBlockState(pos).is(SETags.Blocks.EDIBLE_GRASS)
                 && level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty();
     }
 
-    // -- moving & eating --
-
-    private boolean isFreeToEat() {
-        if (mount.isVehicle()) return false;
-        if (mount.isGroundTied() && !ScrapsExtrasCommonConfig.GRAZE_WHILE_GROUND_TIED.get()) return false;
-        if (mount instanceof IReinsHolder reins && reins.scrapsExtras$isHeldByReins()) return false;
-        SleepingCapabilityInterface sleeping = mount.getCapability(SECapabilities.SLEEPING_CAPABILITY).orElse(null);
-        return sleeping == null || !sleeping.isSleeping();
-    }
+    // -- moving + eating --
 
     private void moveToTarget() {
-        if (mount.isGroundTied()) return; // ground-tied: only eats what it can already reach
-        if (food == Food.GRAIN) {
-            // trough: the trough is solid, so ask for a path that ends near it
-            Path path = mount.getNavigation().createPath(target, TROUGH_PATH_ACCURACY);
-            if (DEBUG_TROUGH && path == null) System.out.println("[SeekFood] no path to the trough at " + target.toShortString());
-            mount.getNavigation().moveTo(path, speed);
+        if (care.staysPut()) return; // only eats what it can already reach
+        if (food == Food.FEEDER) {
+            // a feeder can be solid, so ask for a path that ends near it
+            Path path = mob.getNavigation().createPath(target, FEEDER_PATH_ACCURACY);
+            mob.getNavigation().moveTo(path, speed);
         } else {
             // grass: walk onto it
-            mount.getNavigation().moveTo(target.getX() + 0.5, target.getY() + 1, target.getZ() + 0.5, speed);
+            mob.getNavigation().moveTo(target.getX() + 0.5, target.getY() + 1, target.getZ() + 0.5, speed);
         }
-    }
-
-    private boolean isCloseEnough() {
-        return isCloseEnough(target);
     }
 
     private boolean isCloseEnough(BlockPos pos) {
-        if (food == Food.GRAIN) {
-            // its body is within reach of the trough
-            return mount.getBoundingBox().inflate(TROUGH_REACH).intersects(new AABB(pos));
+        if (food == Food.FEEDER) {
+            // its body is within reach of the feeder
+            return mob.getBoundingBox().inflate(FEEDER_REACH).intersects(new AABB(pos));
         }
-        return mount.position().distanceToSqr(Vec3.atBottomCenterOf(pos.above())) <= GRASS_REACH * GRASS_REACH;
+        return mob.position().distanceToSqr(Vec3.atBottomCenterOf(pos.above())) <= GRASS_REACH * GRASS_REACH;
     }
 
     private void eat() {
-        mount.setEating(false);
-        Level level = mount.level();
-        if (food == Food.GRAIN) {
-            BlockState state = level.getBlockState(target);
-            if (state.getBlock() instanceof FeedTroughBlock trough) {
-                int eaten = Math.min(trough.getFoodAmount(state), care.roomForGrain());
-                int feed = trough.getFoodAmount(state) - eaten;
-                level.setBlockAndUpdate(target, state.setValue(FeedTroughBlock.FOOD_AMOUNT, feed).setValue(FeedTroughBlock.FEED, feed > 0));
-                care.eatGrain(eaten);
-                if (DEBUG_TROUGH) System.out.println("[SeekFood] ate " + eaten + " from the trough, " + feed + " left");
-            }
+        care.setEatingAnimation(false);
+        Level level = mob.level();
+        if (food == Food.FEEDER) {
+            care.eatFrom(level, target);
         } else {
             eatGrass(level);
             care.eatGrass();
@@ -241,15 +197,15 @@ public class SeekFoodGoal extends Goal {
     }
 
     // like a sheep: eat the plant on top if there is one, otherwise the grass block turns to dirt
-    // blocks only change when mob griefing is allowed
+    // Blocks only change when mobgriefing allowed
     private void eatGrass(Level level) {
-        if (!ForgeEventFactory.getMobGriefingEvent(level, mount)) return;
+        if (!ForgeEventFactory.getMobGriefingEvent(level, mob)) return;
         BlockPos above = target.above();
         BlockState plant = level.getBlockState(above);
         if (plant.is(Blocks.GRASS) || plant.is(Blocks.FERN) || plant.is(Blocks.TALL_GRASS) || plant.is(Blocks.LARGE_FERN)) {
             level.destroyBlock(above, false);
         } else if (level.getBlockState(target).is(Blocks.GRASS_BLOCK)) {
-            level.levelEvent(2001, target, net.minecraft.world.level.block.Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
+            level.levelEvent(2001, target, Block.getId(Blocks.GRASS_BLOCK.defaultBlockState()));
             level.setBlock(target, Blocks.DIRT.defaultBlockState(), 2);
         }
     }

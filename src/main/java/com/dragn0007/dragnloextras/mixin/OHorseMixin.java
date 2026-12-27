@@ -17,10 +17,7 @@ import com.dragn0007.dragnloextras.capabilities.SECapabilities;
 import com.dragn0007.dragnloextras.capabilities.TraitCapabilityInterface;
 import com.dragn0007.dragnloextras.network.SyncImmunityPacket;
 import com.dragn0007.dragnloextras.network.SyncTraitPacket;
-import com.dragn0007.dragnloextras.util.BabyTraitHelper;
-import com.dragn0007.dragnloextras.util.MountCare;
-import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
-import com.dragn0007.dragnloextras.util.Trait;
+import com.dragn0007.dragnloextras.util.*;
 import com.dragn0007.dragnloextras.util.impls.*;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -57,7 +54,7 @@ import javax.annotation.Nullable;
 import java.util.Random;
 
 @Mixin(OHorse.class)
-public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabilityInterface, ITraitByBreedTypeHolder, IHungerHolder, ISleepAsLeaderHolder, ISickModHolder, IPregnancyHolder, IAgeHolder, IMountCareHolder {
+public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabilityInterface, ITraitByBreedTypeHolder, IHungerHolder, ISleepAsLeaderHolder, ISickModHolder, IPregnancyHolder, IAgeHolder, ICareHolder {
     @Shadow(remap = false) public abstract boolean isDraftBreed();
     @Shadow(remap = false) public abstract boolean isWarmbloodedBreed();
     @Shadow(remap = false) public abstract boolean isRacingBreed();
@@ -78,7 +75,7 @@ public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabil
         return scrapsExtras$care;
     }
 
-    @Unique public MountCare scrapsExtras$getCare() {return scrapsExtras$care();}
+    @Unique public AnimalCare scrapsExtras$getCare() {return scrapsExtras$care();}
 
     @Unique public boolean isHungry() {return scrapsExtras$care().hungry;}
     @Unique public void setHungry(boolean hungry) {scrapsExtras$care().hungry = hungry;}

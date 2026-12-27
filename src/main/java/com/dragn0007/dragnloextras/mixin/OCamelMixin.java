@@ -13,10 +13,11 @@ import com.dragn0007.dragnloextras.capabilities.SECapabilities;
 import com.dragn0007.dragnloextras.capabilities.TraitCapabilityInterface;
 import com.dragn0007.dragnloextras.network.SyncImmunityPacket;
 import com.dragn0007.dragnloextras.network.SyncTraitPacket;
+import com.dragn0007.dragnloextras.util.AnimalCare;
 import com.dragn0007.dragnloextras.util.BabyTraitHelper;
 import com.dragn0007.dragnloextras.util.MountCare;
+import com.dragn0007.dragnloextras.util.impls.ICareHolder;
 import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
-import com.dragn0007.dragnloextras.util.impls.IMountCareHolder;
 import com.dragn0007.dragnloextras.util.impls.ISickModHolder;
 import com.dragn0007.dragnloextras.util.impls.ITraitByBreedTypeHolder;
 import net.minecraft.nbt.CompoundTag;
@@ -48,7 +49,7 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import javax.annotation.Nullable;
 
 @Mixin(OCamel.class)
-public abstract class OCamelMixin extends AbstractOMount implements DirtyCapabilityInterface, IHungerHolder, ISickModHolder, IMountCareHolder {
+public abstract class OCamelMixin extends AbstractOMount implements DirtyCapabilityInterface, IHungerHolder, ISickModHolder, ICareHolder {
 
     @Shadow
     @Nullable
@@ -66,7 +67,7 @@ public abstract class OCamelMixin extends AbstractOMount implements DirtyCapabil
         return scrapsExtras$care;
     }
 
-    @Unique public MountCare scrapsExtras$getCare() {return scrapsExtras$care();}
+    @Unique public AnimalCare scrapsExtras$getCare() {return scrapsExtras$care();}
 
     @Unique
     public boolean isHungry() {
