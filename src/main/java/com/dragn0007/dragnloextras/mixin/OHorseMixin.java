@@ -17,7 +17,6 @@ import com.dragn0007.dragnloextras.capabilities.*;
 import com.dragn0007.dragnloextras.effects.SEEffects;
 import com.dragn0007.dragnloextras.entity.ai.EquineSleepGoal;
 import com.dragn0007.dragnloextras.entity.ai.FleeRainGoal;
-import com.dragn0007.dragnloextras.entity.ai.HorseFollowOwnerGoal;
 import com.dragn0007.dragnloextras.items.SEItems;
 import com.dragn0007.dragnloextras.items.custom.HalterItem;
 import com.dragn0007.dragnloextras.items.custom.TurnoutBlanketItem;
@@ -61,8 +60,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
-import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.animation.*;
+import software.bernie.geckolib.core.animation.AnimationState;
 import software.bernie.geckolib.core.object.PlayState;
 
 import javax.annotation.Nullable;
@@ -458,19 +457,6 @@ public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabil
             }
 
             if (itemstack.is(Items.SHEARS) && player.isShiftKeyDown()) {
-                if (this.getCapability(SECapabilities.HALTER_CAPABILITY).isPresent()) {
-                    HalterCapabilityInterface halterCapabilityInterface = this.getCapability(SECapabilities.HALTER_CAPABILITY).orElse(null);
-                    HalterColorCapabilityInterface halterColorCapabilityInterface = this.getCapability(SECapabilities.HALTER_COLOR_CAPABILITY).orElse(null);
-                    if (halterCapabilityInterface.hasHalter()) {
-                        halterCapabilityInterface.setHaltered(false);
-                        SyncHalterLayerPacket.syncToTracking(this, false);
-                        DyeColor dyeColor = DyeColor.byId(halterColorCapabilityInterface.getHalterColor().getId());
-                        spawnAtLocation(SEItems.HALTERS.get(dyeColor).get());
-                        this.playSound(SoundEvents.SHEEP_SHEAR, 0.5f, 1f);
-                        return InteractionResult.sidedSuccess(this.level().isClientSide);
-                    }
-                }
-
                 if (this.isEquine(this)) {
                     AbstractOMount equine = this;
                     equine.setFlowerType(0);

@@ -9,11 +9,13 @@ import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
 import com.dragn0007.dragnlivestock.entities.util.marking_layer.EquineEyeColorOverlay;
 import com.dragn0007.dragnlivestock.entities.util.marking_layer.EquineMarkingOverlay;
 import com.dragn0007.dragnlivestock.util.LivestockOverhaulCommonConfig;
-import com.dragn0007.dragnloextras.capabilities.*;
+import com.dragn0007.dragnloextras.capabilities.DirtyCapabilityInterface;
+import com.dragn0007.dragnloextras.capabilities.ImmunityCapabilityInterface;
+import com.dragn0007.dragnloextras.capabilities.SECapabilities;
+import com.dragn0007.dragnloextras.capabilities.TraitCapabilityInterface;
 import com.dragn0007.dragnloextras.effects.SEEffects;
 import com.dragn0007.dragnloextras.entity.ai.EquineSleepGoal;
 import com.dragn0007.dragnloextras.entity.ai.FleeRainGoal;
-import com.dragn0007.dragnloextras.entity.ai.HorseFollowOwnerGoal;
 import com.dragn0007.dragnloextras.items.SEItems;
 import com.dragn0007.dragnloextras.items.custom.HalterItem;
 import com.dragn0007.dragnloextras.network.SyncHalterColorPacket;
@@ -29,7 +31,6 @@ import com.dragn0007.dragnloextras.util.impls.ITraitByBreedTypeHolder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -192,19 +193,6 @@ public abstract class UnicornMixin extends AbstractOMount implements DirtyCapabi
             }
 
             if (itemstack.is(Items.SHEARS) && player.isShiftKeyDown()) {
-                if (this.getCapability(SECapabilities.HALTER_CAPABILITY).isPresent()) {
-                    HalterCapabilityInterface halterCapabilityInterface = this.getCapability(SECapabilities.HALTER_CAPABILITY).orElse(null);
-                    HalterColorCapabilityInterface halterColorCapabilityInterface = this.getCapability(SECapabilities.HALTER_COLOR_CAPABILITY).orElse(null);
-                    if (halterCapabilityInterface.hasHalter()) {
-                        halterCapabilityInterface.setHaltered(false);
-                        SyncHalterLayerPacket.syncToTracking(this, false);
-                        DyeColor dyeColor = DyeColor.byId(halterColorCapabilityInterface.getHalterColor().getId());
-                        spawnAtLocation(SEItems.HALTERS.get(dyeColor).get());
-                        this.playSound(SoundEvents.SHEEP_SHEAR, 0.5f, 1f);
-                        return InteractionResult.sidedSuccess(this.level().isClientSide);
-                    }
-                }
-
                 if (this.isEquine(this)) {
                     AbstractOMount equine = this;
                     equine.setFlowerType(0);

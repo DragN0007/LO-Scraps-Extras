@@ -47,6 +47,8 @@ public class SENetwork {
             INSTANCE.registerMessage(8, SyncReinsPacket.class, SyncReinsPacket::encode, SyncReinsPacket::decode, SyncReinsPacket::handle);
             INSTANCE.registerMessage(9, ToggleReinsPacket.class, ToggleReinsPacket::encode, ToggleReinsPacket::decode, ToggleReinsPacket::handle,
                     Optional.of(NetworkDirection.PLAY_TO_SERVER));
+            INSTANCE.registerMessage(10, RemoveHalterPacket.class, RemoveHalterPacket::encode, RemoveHalterPacket::decode, RemoveHalterPacket::handle,
+                    Optional.of(NetworkDirection.PLAY_TO_SERVER));
         });
     }
 }

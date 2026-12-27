@@ -8,6 +8,7 @@
     "AbstractOMountMixin",
     "CaribouMixin",
     "FarmGoatMixin",
+    "MountLeashOffsetMixin",
     "OCamelMixin",
     "OCatMixin",
     "OChickenMixin",
@@ -25,8 +26,7 @@
     "OWolfMixin",
     "PSpawnReplacerMixin",
     "SpawnReplacerMixin",
-    "UnicornMixin",
-    "MountLeashOffsetMixin"
+    "UnicornMixin"
   ],
   "injectors": {
     "defaultRequire": 1

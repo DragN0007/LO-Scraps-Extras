@@ -22,10 +22,13 @@ public class ScrapsExtrasCommonConfig {
     public static final ForgeConfigSpec.ConfigValue<Integer> MAX_TROUGH_RANGE;
     public static final ForgeConfigSpec.ConfigValue<Integer> MAX_BOWL_RANGE;
     public static final ForgeConfigSpec.BooleanValue GRAZING;
+    public static final ForgeConfigSpec.BooleanValue GRAZE_WHILE_GROUND_TIED;
     public static final ForgeConfigSpec.BooleanValue SEEK_FOOD;
     public static final ForgeConfigSpec.BooleanValue HORSE_FOOD;
     public static final ForgeConfigSpec.ConfigValue<Integer> HORSE_FEED_TICK;
     public static final ForgeConfigSpec.IntValue GRASS_FILL;
+    public static final ForgeConfigSpec.IntValue GRAIN_FEED_FILL;
+    public static final ForgeConfigSpec.IntValue HEARTY_GRAIN_FEED_FILL;
     public static final ForgeConfigSpec.IntValue GRASS_FILL_LIMIT;
     public static final ForgeConfigSpec.IntValue SEEK_FOOD_BELOW;
     public static final ForgeConfigSpec.IntValue TROUGH_SEARCH_RADIUS;
@@ -124,10 +127,16 @@ public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_GROWTH_TIME;
                 .define("Max Bowl Range", 16);
         GRAZING = BUILDER.comment("Should grazing animals, such as horses for example, be able to \"graze\" on grass so they don't starve?")
                 .define("Herbivores Can Graze", true);
+        GRAZE_WHILE_GROUND_TIED = BUILDER.comment("Should ground-tied mounts be able to graze on the grass they're standing on? They won't walk anywhere to eat. Default is false.")
+                .define("Graze While Ground Tied", false);
         SEEK_FOOD = BUILDER.comment("Should animals that can eat be able to eat from Troughs or Bowls?")
                 .define("Eat From Trough/ Bowl", true);
-        GRASS_FILL = BUILDER.comment("How much one block of grass fills a mount's hunger meter (out of 100). Default is 20.")
-                .defineInRange("Grass Fill Amount", 20, 1, 100);
+        GRASS_FILL = BUILDER.comment("How much one block of grass fills a mount's hunger meter (out of 100). Default is 10.")
+                .defineInRange("Grass Fill Amount", 10, 1, 100);
+        GRAIN_FEED_FILL = BUILDER.comment("How much one Grain Feed fills a mount's hunger meter (out of 100), by hand or in a trough. Default is 25.")
+                .defineInRange("Grain Feed Fill Amount", 25, 1, 100);
+        HEARTY_GRAIN_FEED_FILL = BUILDER.comment("How much one Hearty Grain Feed fills a mount's hunger meter (out of 100), by hand or in a trough. Default is 50.")
+                .defineInRange("Hearty Grain Feed Fill Amount", 50, 1, 100);
         GRASS_FILL_LIMIT = BUILDER.comment("How full grass alone can make a mount (out of 100). Grain always fills it to 100. Default is 80.")
                 .defineInRange("Grass Fill Limit", 80, 1, 100);
         SEEK_FOOD_BELOW = BUILDER.comment("Mounts go looking for grass or a trough once their hunger meter is at or below this (out of 100). Default is 60.")
