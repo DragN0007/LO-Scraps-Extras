@@ -25,6 +25,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -118,7 +119,6 @@ public class MountCare {
     }
 
     // -- goals --
-
     public void addGoals(GoalSelector goals) {
         // horses (and unicorns) sleep with their herd; other mounts sleep on their own
         goals.addGoal(0, mount instanceof OHorse horse ? new EquineSleepGoal(horse) : new SleepGoal(mount));
@@ -137,7 +137,6 @@ public class MountCare {
     }
 
     // -- tick --
-
     public void tick(GoalSelector goals) {
         if (!mount.level().isClientSide) {
             if (ScrapsExtrasCommonConfig.SLEEPING.get()) {
@@ -164,7 +163,6 @@ public class MountCare {
     }
 
     // -- ailments --
-
     private void tickAilments() {
         RandomSource random = mount.getRandom();
 
@@ -208,6 +206,7 @@ public class MountCare {
             if (heartwormMedTick < ScrapsExtrasCommonConfig.HEARTWORM_MED_GRACE.get())
                 maybeGetSick(SEEffects.HEARTWORMS.get(), 0.02);
         }
+
         if (ScrapsExtrasCommonConfig.HOOF_ABSCESS.get()) {
             if (hoofPickTick >= 0) hoofPickTick--;
             if (hoofPickTick < ScrapsExtrasCommonConfig.HOOF_PICK_GRACE.get())
@@ -285,9 +284,7 @@ public class MountCare {
         return mount.isTamed() && fullness() <= ScrapsExtrasCommonConfig.SEEK_FOOD_BELOW.get();
     }
 
-    public boolean canGraze() {
-        return fullness() < ScrapsExtrasCommonConfig.GRASS_FILL_LIMIT.get();
-    }
+    public boolean canGraze() {return fullness() < ScrapsExtrasCommonConfig.GRASS_FILL_LIMIT.get();}
 
     public void eatGrass() {
         if (!canGraze()) return;

@@ -57,7 +57,7 @@ public abstract class CaribouMixin extends AbstractOMount implements DirtyCapabi
 
     @Unique
     private MountCare scrapsExtras$care() {
-        if (scrapsExtras$care == null) scrapsExtras$care = new MountCare(this, MountCare.CAMEL);
+        if (scrapsExtras$care == null) scrapsExtras$care = new MountCare(this, MountCare.CARIBOU);
         return scrapsExtras$care;
     }
     @Unique private MountCare scrapsExtras$care;

@@ -44,8 +44,6 @@ public class MountHungerTooltip implements IEntityComponentProvider, IServerData
     }
 
     @Override
-    public ResourceLocation getUid() {
-        return UID;
-    }
+    public ResourceLocation getUid() {return UID;}
 }
 
