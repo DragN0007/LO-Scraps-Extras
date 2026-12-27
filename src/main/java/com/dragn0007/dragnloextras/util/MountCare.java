@@ -1,12 +1,15 @@
 package com.dragn0007.dragnloextras.util;
 
+import com.dragn0007.dragnlivestock.entities.horse.OHorse;
 import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
 
 import com.dragn0007.dragnlivestock.util.LOTags;
+import com.dragn0007.dragnloextras.capabilities.ImmunityCapabilityInterface;
 import com.dragn0007.dragnloextras.capabilities.SECapabilities;
 import com.dragn0007.dragnloextras.capabilities.SleepingCapabilityInterface;
 import com.dragn0007.dragnloextras.capabilities.TraitCapabilityInterface;
 import com.dragn0007.dragnloextras.effects.SEEffects;
+import com.dragn0007.dragnloextras.entity.ai.EquineSleepGoal;
 import com.dragn0007.dragnloextras.entity.ai.FleeRainGoal;
 import com.dragn0007.dragnloextras.entity.ai.SeekFoodGoal;
 import com.dragn0007.dragnloextras.entity.ai.SleepGoal;
@@ -16,6 +19,8 @@ import com.dragn0007.dragnloextras.items.custom.TurnoutBlanketItem;
 import com.dragn0007.dragnloextras.network.SyncDirtyLayerPacket;
 import com.dragn0007.dragnloextras.network.SyncHalterColorPacket;
 import com.dragn0007.dragnloextras.network.SyncHalterLayerPacket;
+import com.dragn0007.dragnloextras.network.SyncImmunityPacket;
+import com.dragn0007.dragnloextras.util.impls.ISleepAsLeaderHolder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -58,13 +63,17 @@ import java.util.Objects;
 public class MountCare {
 
     // traits that can differ between mount types
-    public record Profile(SoundEvent eatSound, boolean halters, boolean rainRot) {
+    // traitsByBreed: the starting trait leans toward the breed (horses).
+    // startingImmunity: -1 rolls a random one; anything else is a fixed starting immunity (unicorns: 100).
+    public record Profile(SoundEvent eatSound, boolean halters, boolean rainRot, boolean traitsByBreed, int startingImmunity) {
     }
 
-    public static final Profile DONKEY = new Profile(SoundEvents.HORSE_EAT, true, true);
-    public static final Profile MULE = new Profile(SoundEvents.HORSE_EAT, true, true);
-    public static final Profile CARIBOU = new Profile(SoundEvents.CAMEL_EAT, true, true);
-    public static final Profile CAMEL = new Profile(SoundEvents.CAMEL_EAT, false, false);
+    public static final Profile HORSE = new Profile(SoundEvents.HORSE_EAT, true, true, true, -1);
+    public static final Profile UNICORN = new Profile(SoundEvents.HORSE_EAT, true, true, false, 100);
+    public static final Profile DONKEY = new Profile(SoundEvents.HORSE_EAT, true, true, false, -1);
+    public static final Profile MULE = new Profile(SoundEvents.HORSE_EAT, true, true, false, -1);
+    public static final Profile CARIBOU = new Profile(SoundEvents.CAMEL_EAT, true, true, false, -1);
+    public static final Profile CAMEL = new Profile(SoundEvents.CAMEL_EAT, false, false, false, -1);
 
     // sick check timer (3x a minecraft day)
     private static final int SICK_PERIOD = 72000;
@@ -92,6 +101,8 @@ public class MountCare {
     public int rainRotTick;
     public int heartwormMedTick;
     public int hoofPickTick;
+    // true while SeekFoodGoal is taking it to food; allows eating to temporarily override herd following for horses (otherwise they'll starve themselves)
+    public boolean seekingFood = false;
 
     public MountCare(AbstractOMount mount, Profile profile) {
         this.mount = mount;
@@ -117,7 +128,8 @@ public class MountCare {
     // -- goals --
 
     public void addGoals(GoalSelector goals) {
-        goals.addGoal(0, new SleepGoal(mount));
+        // horses (and unicorns) sleep with their herd; other mounts sleep on their own
+        goals.addGoal(0, mount instanceof OHorse horse ? new EquineSleepGoal(horse) : new SleepGoal(mount));
         goals.addGoal(1, new FleeRainGoal(mount, 1.2F));
         goals.addGoal(3, new SeekFoodGoal(mount, this, 1.0));
         // rabid animals attack
@@ -476,8 +488,16 @@ public class MountCare {
     public void onSpawn() {
         CompoundTag nbt = mount.getPersistentData();
         if (!nbt.getBoolean("loextras_initialized")) {
-            BaseImmunityHelper.setBaseImmunity(mount);
-            BaseTraitHelper.setBaseTrait(mount, false);
+            if (profile.startingImmunity() < 0) {
+                BaseImmunityHelper.setBaseImmunity(mount);
+            } else {
+                ImmunityCapabilityInterface immunityCap = mount.getCapability(SECapabilities.IMMUNITY_CAPABILITY).orElse(null);
+                if (immunityCap != null) {
+                    immunityCap.setImmunity(profile.startingImmunity());
+                    SyncImmunityPacket.syncToTracking(mount, profile.startingImmunity());
+                }
+            }
+            BaseTraitHelper.setBaseTrait(mount, profile.traitsByBreed());
             nbt.putBoolean("loextras_initialized", true);
         }
     }
@@ -495,6 +515,10 @@ public class MountCare {
         return normal;
     }
 
+    private static boolean isSleepingAsLeader(AbstractOMount mount) {
+        return mount instanceof ISleepAsLeaderHolder leader && leader.isSleepingAsLeader();
+    }
+
     private static boolean isMoving(AbstractOMount mount) {
         double x = mount.getX() - mount.xo;
         double z = mount.getZ() - mount.zo;
@@ -506,6 +530,7 @@ public class MountCare {
         SleepingCapabilityInterface sleepingCap = mount.getCapability(SECapabilities.SLEEPING_CAPABILITY).orElse(null);
 
         if (!mount.isVehicle() && !isMoving(mount) && !mount.isGroundTied() && sleepingCap != null && sleepingCap.isSleeping()) {
+            controller.setAnimation(RawAnimation.begin().then(isSleepingAsLeader(mount) ? "relax" : "sleep", Animation.LoopType.LOOP));
             controller.setAnimation(RawAnimation.begin().then("sleep", Animation.LoopType.LOOP));
             controller.setAnimationSpeed(1.0);
             return PlayState.CONTINUE;

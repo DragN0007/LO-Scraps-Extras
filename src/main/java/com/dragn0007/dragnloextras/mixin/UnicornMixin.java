@@ -24,6 +24,7 @@ import com.dragn0007.dragnloextras.network.SyncImmunityPacket;
 import com.dragn0007.dragnloextras.network.SyncTraitPacket;
 import com.dragn0007.dragnloextras.util.BabyTraitHelper;
 import com.dragn0007.dragnloextras.util.BaseTraitHelper;
+import com.dragn0007.dragnloextras.util.MountCare;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
 import com.dragn0007.dragnloextras.util.impls.ISickModHolder;
@@ -61,25 +62,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import javax.annotation.Nullable;
 
 @Mixin(Unicorn.class)
-public abstract class UnicornMixin extends AbstractOMount implements DirtyCapabilityInterface, IHungerHolder, ISickModHolder {
+public abstract class UnicornMixin extends AbstractOMount {
 
     @Shadow(remap = false) public abstract int getEyeVariant();
     @Shadow(remap = false) public abstract int getSpecies();
     @Shadow(remap = false) public abstract int getHornVariant();
 
-    @Shadow @Nullable public abstract SpawnGroupData finalizeSpawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, @org.jetbrains.annotations.Nullable SpawnGroupData data, @org.jetbrains.annotations.Nullable CompoundTag tag);
-
-    @Shadow(remap = false) public abstract void registerGoals();
-
-    @Unique public boolean hungry = false;
-    @Unique public boolean isHungry() {
-        return this.hungry;
+    public UnicornMixin(EntityType<? extends UnicornMixin> entityType, Level level) {
+        super(entityType, level);
     }
-    @Unique public void setHungry(boolean hungry) {
-        this.hungry = hungry;
-    }
-    @Unique public int livestockOverhaulScraps$hungryTick = 0;
-    @Unique public void setHungerTick(int hungryTick) {}
 
     /**
      * @author who do you think
@@ -87,194 +78,13 @@ public abstract class UnicornMixin extends AbstractOMount implements DirtyCapabi
      */
     @Overwrite
     public ResourceLocation getDefaultLootTable() {
-        if (ScrapsExtrasCommonConfig.BUTCHERING.get()) {
-            return BuiltInLootTables.EMPTY;
-        } else if (ModList.get().isLoaded("tfc")) {
-            return Unicorn.TFC_LOOT_TABLE;
-        } else if (LivestockOverhaulCommonConfig.USE_VANILLA_LOOT.get()) {
-            return Unicorn.VANILLA_LOOT_TABLE;
-        } else {
-            return Unicorn.LOOT_TABLE;
-        }
+        return MountCare.lootTable(Unicorn.TFC_LOOT_TABLE, Unicorn.VANILLA_LOOT_TABLE, Unicorn.LOOT_TABLE);
     }
 
-    @Unique
-    int livestockOverhaulScraps$becomeSickChanceMod = 0;
-    @Unique
-    public void setSickChanceMod(int sickChanceMod) {
-        this.livestockOverhaulScraps$becomeSickChanceMod = sickChanceMod;
-    }
-
-    @Unique
-    int livestockOverhaulScraps$becomeSickChance = 0;
-    @Unique
-    public void setSickChance(int sickChance) {
-        this.livestockOverhaulScraps$becomeSickChance = sickChance;
-    }
-
-    @Unique int livestockOverhaulScraps$beMeanTargetTick = random.nextInt(24000) + 1200;
-
-    public UnicornMixin(EntityType<? extends UnicornMixin> entityType, Level level) {
-        super(entityType, level);
-        this.setHungry(false);
-    }
-
-    @Inject(method = "registerGoals", at = @At("HEAD"))
-    public void registerGoals(CallbackInfo ci) {
-        super.registerGoals();
-        Unicorn self = (Unicorn) (Object) this;
-        this.goalSelector.addGoal(0, new EquineSleepGoal(self));
-        this.goalSelector.addGoal(1, new FleeRainGoal(self, 1.2F));
-        this.goalSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, entity ->
-                (entity instanceof Player || entity instanceof Villager || entity instanceof Animal) && !this.isBaby() && this.hasEffect(SEEffects.RABIES.get())
-        ));
-        this.goalSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, false, entity ->
-                (entity instanceof Player || entity instanceof Villager || entity instanceof Animal) &&
-                        !this.isBaby() && this.hasEffect(SEEffects.MEAN.get()) && livestockOverhaulScraps$beMeanTick >= livestockOverhaulScraps$beMeanTargetTick
-        ));
-
-        this.goalSelector.addGoal(3, new HorseFollowHerdLeaderGoal(self));
-    }
-
-    @Unique public int livestockOverhaulScraps$dirtyTick;
-    @Unique public int livestockOverhaulScraps$beMeanTick;
-    @Unique public int livestockOverhaulScraps$sickTick;
-    @Unique public int livestockOverhaulScraps$saddleSoreTick;
-    @Unique public int livestockOverhaulScraps$rainRotTick;
-    @Unique public int livestockOverhaulScraps$heartwormMedTick;
-    @Unique public int livestockOverhaulScraps$hoofPickTick;
-
-
-    @Override
-    public InteractionResult mobInteract(Player player, InteractionHand hand) {
-        ItemStack itemstack = player.getItemInHand(hand);
-        Item item = itemstack.getItem();
-
-        if (!this.level().isClientSide) {
-            if (this.isHungry() || this.hasEffect(SEEffects.HUNGER.get())) {
-                if (itemstack.is(SEItems.GRAIN_FEED.get())) {
-                    this.setHungry(false);
-                    if (this.hasEffect(SEEffects.HUNGER.get())) {
-                        this.removeEffect(SEEffects.HUNGER.get());
-                    }
-                    if (!player.getAbilities().instabuild) {
-                        itemstack.shrink(1);
-                    }
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
-                }
-
-                if (itemstack.is(SEItems.HEARTY_GRAIN_FEED.get())) {
-                    this.setHungry(false);
-                    if (this.hasEffect(SEEffects.HUNGER.get())) {
-                        this.removeEffect(SEEffects.HUNGER.get());
-                    }
-                    this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 12000, 0, false, false));
-                    this.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 12000, 0, false, false));
-                    this.setSickChanceMod(livestockOverhaulScraps$becomeSickChanceMod - 25);
-                    livestockOverhaulScraps$becomeSickChance = livestockOverhaulScraps$becomeSickChanceMod;
-                    if (livestockOverhaulScraps$becomeSickChance < 0) {
-                        livestockOverhaulScraps$becomeSickChance = 0;
-                    }
-                    if (!player.getAbilities().instabuild) {
-                        itemstack.shrink(1);
-                    }
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
-                }
-            }
-
-            if (itemstack.is(SEItems.HEARTWORM_MEDICINE.get())) {
-                livestockOverhaulScraps$heartwormMedTick = ScrapsExtrasCommonConfig.HEARTWORM_MED_GRACE.get();
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
-            }
-
-            if (itemstack.is(SEItems.HOOF_PICK.get())) {
-                livestockOverhaulScraps$hoofPickTick = ScrapsExtrasCommonConfig.HOOF_PICK_GRACE.get();
-                return InteractionResult.sidedSuccess(this.level().isClientSide);
-            }
-
-            if (itemstack.is(Items.SHEARS) && player.isShiftKeyDown()) {
-                if (this.isEquine(this)) {
-                    AbstractOMount equine = this;
-                    equine.setFlowerType(0);
-                    equine.setFlowerItem(Items.AIR.getDefaultInstance());
-                }
-
-                if (this.hasChest() && this.isOwnedBy(player)) {
-                    this.dropEquipment();
-                    this.inventory.removeAllItems();
-                    this.setChest(false);
-                    this.playChestEquipsSound();
-
-                    return InteractionResult.sidedSuccess(this.level().isClientSide);
-                }
-            }
-
-            if (item instanceof HalterItem) {
-                HalterItem halterItem = (HalterItem)item;
-                this.getCapability(SECapabilities.HALTER_CAPABILITY).ifPresent(cap -> {
-                    cap.setHaltered(true);
-                    SyncHalterLayerPacket.syncToTracking(this, true);
-                });
-                DyeColor dyecolor = halterItem.getDyeColor();
-                this.getCapability(SECapabilities.HALTER_COLOR_CAPABILITY).ifPresent(cap -> {
-                    cap.setHalterColor(dyecolor);
-                    SyncHalterColorPacket.syncToTracking(this, dyecolor);
-                    if (!player.getAbilities().instabuild) {
-                        itemstack.shrink(1);
-                    }
-                });
-                return InteractionResult.SUCCESS;
-            }
-        }
-
-        return super.mobInteract(player, hand);
-    }
-
-    @Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
-    private void addData(CompoundTag tag, CallbackInfo ci) {
-        super.addAdditionalSaveData(tag);
-        tag.putInt("DirtyTick", this.livestockOverhaulScraps$dirtyTick);
-        tag.putInt("MeanTick", this.livestockOverhaulScraps$beMeanTick);
-        tag.putInt("HungerTick", this.livestockOverhaulScraps$hungryTick);
-        tag.putInt("SickChance", this.livestockOverhaulScraps$becomeSickChance);
-        tag.putInt("SickChanceMod", this.livestockOverhaulScraps$becomeSickChanceMod);
-        tag.putInt("SickTick", this.livestockOverhaulScraps$sickTick);
-        tag.putInt("SaddleSoreTick", this.livestockOverhaulScraps$saddleSoreTick);
-        tag.putInt("RainRotTick", this.livestockOverhaulScraps$rainRotTick);
-        tag.putInt("HeartwormMedTick", this.livestockOverhaulScraps$heartwormMedTick);
-        tag.putInt("HoofPickTick", this.livestockOverhaulScraps$hoofPickTick);
-        tag.putBoolean("Hungry", this.isHungry());
-    }
-
-    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-    private void readData(CompoundTag tag, CallbackInfo ci) {
-        super.readAdditionalSaveData(tag);
-        if (tag.contains("DirtyTick")) {this.livestockOverhaulScraps$dirtyTick = tag.getInt("DirtyTick");}
-        if (tag.contains("MeanTick")) {this.livestockOverhaulScraps$beMeanTick = tag.getInt("MeanTick");}
-        if (tag.contains("HungerTick")) {this.livestockOverhaulScraps$hungryTick = tag.getInt("HungerTick");}
-        if (tag.contains("SickChance")) {this.livestockOverhaulScraps$becomeSickChance = tag.getInt("SickChance");}
-        if (tag.contains("SickChanceMod")) {this.livestockOverhaulScraps$becomeSickChanceMod = tag.getInt("SickChanceMod");}
-        if (tag.contains("SickTick")) {this.livestockOverhaulScraps$sickTick = tag.getInt("SickTick");}
-        if (tag.contains("SaddleSoreTick")) {this.livestockOverhaulScraps$saddleSoreTick = tag.getInt("SaddleSoreTick");}
-        if (tag.contains("RainRotTick")) {this.livestockOverhaulScraps$rainRotTick = tag.getInt("RainRotTick");}
-        if (tag.contains("HeartwormMedTick")) {this.livestockOverhaulScraps$heartwormMedTick = tag.getInt("HeartwormMedTick");}
-        if (tag.contains("HoofPickTick")) {this.livestockOverhaulScraps$hoofPickTick = tag.getInt("HoofPickTick");}
-        if (tag.contains("Hungry")) this.setHungry(tag.getBoolean("Hungry"));
-    }
-
-    @Inject(method = "finalizeSpawn", at = @At("TAIL"))
-    private void spawn(ServerLevelAccessor serverLevelAccessor, DifficultyInstance instance, MobSpawnType spawnType, SpawnGroupData data, CompoundTag tag, CallbackInfoReturnable<SpawnGroupData> cir) {
-        Unicorn self = (Unicorn) (Object) this;
-        CompoundTag nbt = this.getPersistentData();
-        if (!nbt.getBoolean("loextras_initialized") || !nbt.contains("loextras_initialized")) {
-            ImmunityCapabilityInterface immunityCap = null;
-            if (this.getCapability(SECapabilities.IMMUNITY_CAPABILITY).isPresent()) {
-                immunityCap = this.getCapability(SECapabilities.IMMUNITY_CAPABILITY).orElse(null);
-            }
-            immunityCap.setImmunity(100);
-            BaseTraitHelper.setBaseTrait(this, false);
-            nbt.putBoolean("loextras_initialized", true);
-        }
+    // hungry unicorns won't breed (Unicorn.canMate doesn't call the horse's canMate)
+    @Inject(method = "canMate", at = @At("HEAD"), cancellable = true)
+    public void canMate(Animal animal, CallbackInfoReturnable<Boolean> cir) {
+        if (((IHungerHolder) (Object) this).isHungry()) cir.setReturnValue(false);
     }
 
     /**
