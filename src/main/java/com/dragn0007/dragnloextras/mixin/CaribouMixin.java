@@ -64,11 +64,6 @@ public abstract class CaribouMixin extends AbstractOMount implements IHungerHold
     @Unique private MountCare scrapsExtras$care;
     @Unique public MountCare scrapsExtras$getCare() {return scrapsExtras$care();}
 
-    @Unique
-    public AnimalCare scrapsExtras$getCare() {
-        return scrapsExtras$care();
-    }
-
     @Unique public void setSickChanceMod(int sickChanceMod) {scrapsExtras$care().becomeSickChanceMod = sickChanceMod;}
     @Unique public void setSickChance(int sickChance) {scrapsExtras$care().becomeSickChance = sickChance;}
 

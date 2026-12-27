@@ -59,11 +59,11 @@ public abstract class OCamelMixin extends AbstractOMount implements IHungerHolde
 
     @Unique
     private MountCare scrapsExtras$care() {
-        if (scrapsExtras$care == null) scrapsExtras$care = new MountCare(this, MountCare.CAMEL);
+        if (scrapsExtras$care == null) scrapsExtras$care = new MountCare(this, MountCare.CARIBOU);
         return scrapsExtras$care;
     }
-
-    @Unique public AnimalCare scrapsExtras$getCare() {return scrapsExtras$care();}
+    @Unique private MountCare scrapsExtras$care;
+    @Unique public MountCare scrapsExtras$getCare() {return scrapsExtras$care();}
 
     @Unique
     public boolean isHungry() {return scrapsExtras$care().hungry;}

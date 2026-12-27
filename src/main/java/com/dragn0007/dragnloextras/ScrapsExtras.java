@@ -21,8 +21,7 @@ import software.bernie.geckolib.GeckoLib;
 
 
 @Mod(ScrapsExtras.MODID)
-public class ScrapsExtras
-{
+public class ScrapsExtras {
     public static final String MODID = "dragnloextras";
 
     public ScrapsExtras() {
