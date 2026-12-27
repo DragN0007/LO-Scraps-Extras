@@ -13,7 +13,7 @@
         "item": "dragnloextras:kibble"
       },
       "title": "Feeding",
-      "text": "Feeding an animal keeps it healthy. While not directly lethal, a starving animal may become immunocompromised and get sick easier, which may be deadly indirectly depending on the illness."
+      "text": "Feeding an animal keeps it healthy. While not directly lethal, a starving animal may become immunocompromised and get sick easier, which may be deadly indirectly depending on the illness. Some animals, such as horses and other mounts, can be kept on grass, without a saddle equipped, to graze. Grazing will keep their hunger up to around 80% as long as they have fresh grass to munch on."
     }
   ]
 }

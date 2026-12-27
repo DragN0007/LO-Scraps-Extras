@@ -9,7 +9,7 @@
         "item": "dragnloextras:pink_halter"
       },
       "title": "Halters",
-      "text": "A Halter can be used on a horse as a fashionable accessory. Not only that, but a horse with a halter on will freely follow it's owner."
+      "text": "A Halter can be used on a horse as a fashionable accessory. It can be removed by holding CTRL and shift-left-clicking around the mount's head area."
     },
     {
       "type": "patchouli:spotlight",

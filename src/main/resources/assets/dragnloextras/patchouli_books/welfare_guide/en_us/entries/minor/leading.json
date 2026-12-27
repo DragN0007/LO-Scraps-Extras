@@ -1,0 +1,15 @@
+{
+  "name": "Mount Leading",
+  "icon": "minecraft:lead",
+  "category": "dragnloextras:minor_category",
+  "pages": [
+    {
+      "type": "patchouli:spotlight",
+      "item": {
+        "item": "minecraft:lead"
+      },
+      "title": "Leading by the Reins",
+      "text": "By shift-right-clicking your horse's/ mount's head, and as long as it has a halter or saddle equipped, you can grab it's reins and lead it. You can shift-right-click onto the ground to hitch your horse anywhere, or shift-right-click the head again to release the reins."
+    }
+  ]
+}
