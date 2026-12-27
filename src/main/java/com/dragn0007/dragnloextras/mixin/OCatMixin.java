@@ -54,7 +54,7 @@ import java.util.List;
 import java.util.Random;
 
 @Mixin(OCat.class)
-public abstract class OCatMixin extends TamableAnimal implements DirtyCapabilityInterface, ITraitByBreedTypeHolder, IHungerHolder, ISickModHolder, ICareHolder {
+public abstract class OCatMixin extends TamableAnimal implements ITraitByBreedTypeHolder, IHungerHolder, ISickModHolder, ICareHolder {
 
     @Shadow(remap = false) public abstract int getVariant();
     @Shadow(remap = false) public abstract int getBreed();

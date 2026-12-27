@@ -55,7 +55,7 @@ import java.util.List;
 import java.util.Random;
 
 @Mixin(OOcelot.class)
-public abstract class OOcelotMixin extends TamableAnimal implements DirtyCapabilityInterface, ITraitByBreedTypeHolder, IHungerHolder, ISickModHolder, ICareHolder {
+public abstract class OOcelotMixin extends TamableAnimal implements ITraitByBreedTypeHolder, IHungerHolder, ISickModHolder, ICareHolder {
 
     @Shadow(remap = false) public abstract int getVariant();
     @Shadow(remap = false) public abstract boolean isWagging();

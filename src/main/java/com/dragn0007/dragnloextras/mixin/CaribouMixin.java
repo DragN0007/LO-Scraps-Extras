@@ -48,7 +48,7 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import javax.annotation.Nullable;
 
 @Mixin(Caribou.class)
-public abstract class CaribouMixin extends AbstractOMount implements DirtyCapabilityInterface, IHungerHolder, ISickModHolder, ICareHolder {
+public abstract class CaribouMixin extends AbstractOMount implements IHungerHolder, ISickModHolder, ICareHolder {
 
     @Shadow
     @Nullable

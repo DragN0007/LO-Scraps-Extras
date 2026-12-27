@@ -52,7 +52,7 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import javax.annotation.Nullable;
 
 @Mixin(ODonkey.class)
-public abstract class ODonkeyMixin extends AbstractOMount implements DirtyCapabilityInterface, IHungerHolder, ISickModHolder, ICareHolder {
+public abstract class ODonkeyMixin extends AbstractOMount implements IHungerHolder, ISickModHolder, ICareHolder {
 
     @Shadow(remap = false) public abstract int getEyeVariant();
 

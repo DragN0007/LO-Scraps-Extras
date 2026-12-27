@@ -7,8 +7,6 @@ import com.dragn0007.dragnloextras.capabilities.SECapabilities;
 import com.dragn0007.dragnloextras.entity.reins.ReinsTieEntity;
 import com.dragn0007.dragnloextras.network.SyncReinsPacket;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
-import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
-import com.dragn0007.dragnloextras.util.impls.IPregnancyHolder;
 import com.dragn0007.dragnloextras.util.impls.IReinsHolder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -38,7 +36,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import java.util.UUID;
 
 @Mixin(AbstractOMount.class)
-public abstract class AbstractOMountMixin extends AbstractChestedHorse implements IHungerHolder, IPregnancyHolder, IReinsHolder {
+public abstract class AbstractOMountMixin extends AbstractChestedHorse implements IReinsHolder {
     @Shadow(remap = false) public abstract boolean isGroundTied();
     @Shadow public abstract boolean isFemale();
     @Shadow public abstract boolean isMale();
@@ -51,17 +49,6 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     public AbstractOMountMixin(EntityType<? extends AbstractOMountMixin> entityType, Level level) {
         super(entityType, level);
     }
-
-    @Unique public boolean hungry = false;
-    @Unique public boolean isHungry() {return this.hungry;}
-    @Unique public void setHungry(boolean hungry) {this.hungry = hungry;}
-    @Unique public int livestockOverhaulScraps$hungryTick;
-
-    @Unique public boolean pregnant = false;
-    @Unique public boolean isPregnant() {return this.pregnant;}
-    @Unique public void setPregnant(boolean pregnant) {this.pregnant = pregnant;}
-    @Unique public int livestockOverhaulScraps$pregnantTick;
-    @Unique public void setPregnantTick(int pregnantTick) {}
 
     @Unique
     private int scrapsExtras$waterTicks = 0;

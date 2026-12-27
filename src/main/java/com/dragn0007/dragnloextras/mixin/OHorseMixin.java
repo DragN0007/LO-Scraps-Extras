@@ -54,7 +54,7 @@ import javax.annotation.Nullable;
 import java.util.Random;
 
 @Mixin(OHorse.class)
-public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabilityInterface, ITraitByBreedTypeHolder, IHungerHolder, ISleepAsLeaderHolder, ISickModHolder, IPregnancyHolder, IAgeHolder, ICareHolder {
+public abstract class OHorseMixin extends AbstractOMount implements ITraitByBreedTypeHolder, IHungerHolder, ISleepAsLeaderHolder, ISickModHolder, IPregnancyHolder, IAgeHolder, ICareHolder {
     @Shadow(remap = false) public abstract boolean isDraftBreed();
     @Shadow(remap = false) public abstract boolean isWarmbloodedBreed();
     @Shadow(remap = false) public abstract boolean isRacingBreed();

@@ -61,7 +61,7 @@ import java.util.Objects;
 import java.util.Random;
 
 @Mixin(ODog.class)
-public abstract class ODogMixin extends TamableAnimal implements DirtyCapabilityInterface, ITraitByBreedTypeHolder, IHungerHolder, ISickModHolder, ICareHolder {
+public abstract class ODogMixin extends TamableAnimal implements ITraitByBreedTypeHolder, IHungerHolder, ISickModHolder, ICareHolder {
 
     //stop remapping my shit bitch i aint ask you to do all that. piss me off
     @Shadow(remap = false) public abstract boolean isGuardDog();
