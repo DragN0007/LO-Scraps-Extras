@@ -241,6 +241,9 @@
   "tooltip.dragnloextras.kibble.tooltip": "Feeds a dog, wolf or cat.",
   "tooltip.dragnloextras.hearty_kibble.tooltip": "Feeds a dog or wolf and boosts it's immune system, along with it's attack damage and health regeneration for a short period of time.",
   "tooltip.dragnloextras.turnout_blanket.tooltip": "Used on a equine / camel / caribou to prevent Rain Rot. Or just as decoration...",
-  "tooltip.dragnloextras.halter.tooltip": "Used on an equine / caribou. Sneak + right-click its head with an empty hand to lead it.",
-  "tooltip.dragnloextras.untreatable.tooltip": "This ailment is / has become untreatable."
+  "tooltip.dragnloextras.halter.tooltip": "Used on an equine / caribou. Sneak + right-click its head with an empty hand to lead it, or Ctrl + right-click its head to take it off.",
+  "tooltip.dragnloextras.untreatable.tooltip": "This ailment is / has become untreatable.",
+
+  "config.jade.plugin_dragnloextras.mount_hunger": "Mount Hunger",
+  "config.jade.plugin_dragnloextras.mount_dirt": "Mount Dirtiness"
 }

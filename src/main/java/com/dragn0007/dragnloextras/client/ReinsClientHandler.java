@@ -2,12 +2,15 @@ package com.dragn0007.dragnloextras.client;
 
 import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
 import com.dragn0007.dragnloextras.ScrapsExtras;
+import com.dragn0007.dragnloextras.items.custom.HalterItem;
+import com.dragn0007.dragnloextras.network.RemoveHalterPacket;
 import com.dragn0007.dragnloextras.network.SENetwork;
 import com.dragn0007.dragnloextras.network.ToggleReinsPacket;
 import com.dragn0007.dragnloextras.util.impls.IReinsHolder;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -23,28 +26,69 @@ import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import java.util.function.Predicate;
 
 
 @Mod.EventBusSubscriber(modid = ScrapsExtras.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ReinsClientHandler {
 
     private static final boolean DEBUG_SHOW_ZONES = false;
+    private static final boolean DEBUG_HALTER = true;
 
     private static int lastToggleTick = -100;
+    private static int lastHalterTick = -100;
 
     @SubscribeEvent
     public static void onUseKey(InputEvent.InteractionKeyMappingTriggered event) {
         if (!event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND) return;
+        if (Screen.hasControlDown()) return; // ctrl + right-click is for the halter (onHalterKey)
 
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) {
-            System.out.println("[Reins] CLIENT use key pressed"); // DEBUG
             return;
         }
 
+        AbstractOMount best = findHead(mc, player, (AbstractOMount mount) -> mount instanceof IReinsHolder reins && reins.scrapsExtras$canTakeReins(player));
+        if (best == null) return;
+
+        event.setCanceled(true);
+        event.setSwingHand(true);
+
+        if (player.tickCount - lastToggleTick < 10) return;
+        lastToggleTick = player.tickCount;
+        SENetwork.INSTANCE.sendToServer(new ToggleReinsPacket(best.getId()));
+    }
+
+    // ctrl + right-click the head with an empty hand: take the halter off (owner only)
+    @SubscribeEvent
+    public static void onHalterKey(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!event.isUseItem() || event.getHand() != InteractionHand.MAIN_HAND) return;
+
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null) return;
+        if (!Screen.hasControlDown() || !player.getMainHandItem().isEmpty()) return;
+
+        AbstractOMount best = findHead(mc, player, (AbstractOMount mount) -> HalterItem.hasHalter(mount) && !mount.isVehicle());
+        if (best == null) return;
+
+        // don't hit the mount
+        event.setCanceled(true);
+        event.setSwingHand(true);
+
+        if (player.tickCount - lastHalterTick < 10) return;
+        lastHalterTick = player.tickCount;
+        SENetwork.INSTANCE.sendToServer(new RemoveHalterPacket(best.getId()));
+    }
+
+    // the nearest mount whose head (see headZones) the player is looking at, for which allowed is true.
+    // Null if there's none, or if a block or another entity is in the way.
+    @Nullable
+    private static AbstractOMount findHead(Minecraft mc, LocalPlayer player, Predicate<AbstractOMount> allowed) {
         float partial = mc.getFrameTime();
         Vec3 eye = player.getEyePosition(partial);
         Vec3 look = player.getViewVector(partial);
@@ -54,7 +98,7 @@ public class ReinsClientHandler {
         AbstractOMount best = null;
         double bestDist = Double.MAX_VALUE;
         for (AbstractOMount mount : mc.level.getEntitiesOfClass(AbstractOMount.class, player.getBoundingBox().inflate(reach + 3))) {
-            if (!(mount instanceof IReinsHolder reins) || !reins.scrapsExtras$canTakeReins(player)) continue;
+            if (!allowed.test(mount)) continue;
             for (AABB zone : headZones(mount, partial)) {
                 Optional<Vec3> hit = zone.clip(eye, end);
                 if (hit.isPresent()) {
@@ -66,23 +110,15 @@ public class ReinsClientHandler {
                 }
             }
         }
-        if (best == null) {
-            return;
-        }
+        if (best == null) return null;
 
         HitResult normalHit = mc.hitResult;
         if (normalHit != null && normalHit.getType() != HitResult.Type.MISS
                 && !(normalHit instanceof EntityHitResult entityHit && entityHit.getEntity() == best)
                 && eye.distanceToSqr(normalHit.getLocation()) < bestDist) {
-            return;
+            return null;
         }
-
-        event.setCanceled(true);
-        event.setSwingHand(true);
-
-        if (player.tickCount - lastToggleTick < 10) return;
-        lastToggleTick = player.tickCount;
-        SENetwork.INSTANCE.sendToServer(new ToggleReinsPacket(best.getId()));
+        return best;
     }
 
     private static AABB[] headZones(AbstractOMount mount, float partial) {
