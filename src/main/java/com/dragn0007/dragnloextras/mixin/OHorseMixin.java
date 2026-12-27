@@ -86,7 +86,6 @@ public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabil
     @Unique public void setSickChanceMod(int sickChanceMod) {scrapsExtras$care().becomeSickChanceMod = sickChanceMod;}
     @Unique public void setSickChance(int sickChance) {scrapsExtras$care().becomeSickChance = sickChance;}
 
-
     @Unique public boolean sleepingAsLeader = false;
     @Unique public boolean isSleepingAsLeader() {return this.sleepingAsLeader;}
     @Unique public void setSleepingAsLeader(boolean sleepingAsLeader) {this.sleepingAsLeader = sleepingAsLeader;}
@@ -96,7 +95,6 @@ public abstract class OHorseMixin extends AbstractOMount implements DirtyCapabil
     @Unique public void setPregnant(boolean pregnant) {this.pregnant = pregnant;}
     @Unique public int livestockOverhaulScraps$pregnantTick = 0;
     @Unique public int livestockOverhaulScraps$pregnantTick() {return livestockOverhaulScraps$pregnantTick;}
-
     @Unique public void setPregnantTick(int pregnantTick) {}
 
     @Unique public int livestockOverhaulScraps$ageInYearsTick;

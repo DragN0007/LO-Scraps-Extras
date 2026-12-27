@@ -77,9 +77,7 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
     public void travel (Vec3 vec3) {
         boolean swimming = this.isInWater() && !this.onGround() && ScrapsExtrasCommonConfig.SWIMMING.get();
 
-        if (!this.isInWater()) {
-            scrapsExtras$waterTicks = 0;
-        }
+        if (!this.isInWater()) scrapsExtras$waterTicks = 0;
 
         if (swimming && this.isVehicle()) {
             scrapsExtras$waterTicks++;

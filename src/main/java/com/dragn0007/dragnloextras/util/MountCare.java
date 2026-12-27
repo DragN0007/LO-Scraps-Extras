@@ -81,9 +81,6 @@ public class MountCare {
     // hunger meter ( 100 = full, 0 = hungry)
     public static final int FULL = 100;
 
-    // DragN: set me to true once you add a graze animation to the files ("_graze.png")
-    public static final boolean GRAZE_ANIMATION_READY = false;
-
     private final AbstractOMount mount;
     private final Profile profile;
 
@@ -113,13 +110,8 @@ public class MountCare {
     }
 
     // sickness checks
-    private boolean canGetSick() {
-        return becomeSickRand <= becomeSickChance;
-    }
-
-    private boolean sickCheckDue() {
-        return sickTick >= SICK_PERIOD && canGetSick();
-    }
+    private boolean canGetSick() {return becomeSickRand <= becomeSickChance;}
+    private boolean sickCheckDue() {return sickTick >= SICK_PERIOD && canGetSick();}
 
     private void addForever(MobEffect effect) {
         mount.addEffect(new MobEffectInstance(effect, MobEffectInstance.INFINITE_DURATION, 0, false, false));
@@ -268,14 +260,8 @@ public class MountCare {
     }
 
     // -- hunger --
-
-    private static int feedTick() {
-        return Math.max(1, ScrapsExtrasCommonConfig.HORSE_FEED_TICK.get());
-    }
-
-    public int fullness() {
-        return Math.max(0, FULL - (int) ((long) hungryTick * FULL / feedTick()));
-    }
+    private static int feedTick() {return Math.max(1, ScrapsExtrasCommonConfig.HORSE_FEED_TICK.get());}
+    public int fullness() {return Math.max(0, FULL - (int) ((long) hungryTick * FULL / feedTick()));}
 
     private void setFullness(int fullness) {
         hungryTick = (int) ((long) (FULL - fullness) * feedTick() / FULL);
@@ -309,9 +295,7 @@ public class MountCare {
         mount.playSound(profile.eatSound(), 0.5F, 1F);
     }
 
-    public int roomForGrain() {
-        return FULL - fullness();
-    }
+    public int roomForGrain() {return FULL - fullness();}
 
     public void eatGrain(int amount) {
         setFullness(Math.min(FULL, fullness() + amount));
@@ -326,9 +310,7 @@ public class MountCare {
         return dirty == null ? 0 : dirty.getAmplifier() + 1;
     }
 
-    public int ticksUntilDirtier() {
-        return Math.max(0, ScrapsExtrasCommonConfig.DIRTY_TICK.get() - dirtyTick);
-    }
+    public int ticksUntilDirtier() {return Math.max(0, ScrapsExtrasCommonConfig.DIRTY_TICK.get() - dirtyTick);}
 
     private void tickHygiene() {
         dirtyTick++;
@@ -356,7 +338,6 @@ public class MountCare {
     }
 
     // -- hurt --
-
     public void hurt(DamageSource source, float damage) {
         if (!ScrapsExtrasCommonConfig.AILMENT_SYSTEM.get() || !canGetSick()) return;
         RandomSource random = mount.getRandom();
@@ -379,7 +360,6 @@ public class MountCare {
     }
 
     // -- right-click --
-
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (mount.level().isClientSide) return null;
         ItemStack stack = player.getItemInHand(hand);
@@ -451,7 +431,6 @@ public class MountCare {
     }
 
     // -- saving --
-
     public void save(CompoundTag tag) {
         tag.putInt("DirtyTick", dirtyTick);
         tag.putInt("MeanTick", beMeanTick);
@@ -483,7 +462,6 @@ public class MountCare {
     }
 
     // -- spawning --
-
     // gives a newly spawned mount its starting immunity and trait (only once)
     public void onSpawn() {
         CompoundTag nbt = mount.getPersistentData();
@@ -503,7 +481,6 @@ public class MountCare {
     }
 
     // -- util --
-
     public static ResourceLocation lootTable(ResourceLocation tfc, ResourceLocation vanilla, ResourceLocation normal) {
         if (ScrapsExtrasCommonConfig.BUTCHERING.get()) {
             return BuiltInLootTables.EMPTY;
@@ -540,7 +517,8 @@ public class MountCare {
 
     // grazing: plays while the mount is eating (see SeekFoodGoal). Waiting on the animation itself.
     public static <T extends GeoAnimatable> PlayState grazeAnimation(AbstractOMount mount, AnimationState<T> state) {
-        if (GRAZE_ANIMATION_READY && mount.isEating()) {
+        if (mount.isEating()) {
+            if (isMoving(mount)) state.getController().setAnimation(RawAnimation.begin().then("graze_walk", Animation.LoopType.LOOP));
             state.getController().setAnimation(RawAnimation.begin().then("graze", Animation.LoopType.LOOP));
             return PlayState.CONTINUE;
         }
@@ -559,5 +537,4 @@ public class MountCare {
         }
         return PlayState.STOP;
     }
-
 }
