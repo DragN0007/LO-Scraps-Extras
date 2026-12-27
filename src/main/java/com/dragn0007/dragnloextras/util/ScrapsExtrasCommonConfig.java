@@ -25,6 +25,13 @@ public class ScrapsExtrasCommonConfig {
     public static final ForgeConfigSpec.BooleanValue SEEK_FOOD;
     public static final ForgeConfigSpec.BooleanValue HORSE_FOOD;
     public static final ForgeConfigSpec.ConfigValue<Integer> HORSE_FEED_TICK;
+    public static final ForgeConfigSpec.IntValue GRASS_FILL;
+    public static final ForgeConfigSpec.IntValue GRASS_FILL_LIMIT;
+    public static final ForgeConfigSpec.IntValue SEEK_FOOD_BELOW;
+    public static final ForgeConfigSpec.IntValue TROUGH_SEARCH_RADIUS;
+    public static final ForgeConfigSpec.IntValue GRASS_SEARCH_RADIUS;
+    public static final ForgeConfigSpec.IntValue GRAZE_ANYWAY_CHANCE;
+    public static final ForgeConfigSpec.IntValue EATING_TIME;
     public static final ForgeConfigSpec.BooleanValue DOG_FOOD;
     public static final ForgeConfigSpec.ConfigValue<Integer> DOG_FEED_TICK;
     public static final ForgeConfigSpec.BooleanValue WOLF_FOOD;
@@ -118,6 +125,20 @@ public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_GROWTH_TIME;
                 .define("Herbivores Can Graze", true);
         SEEK_FOOD = BUILDER.comment("Should animals that can eat be able to eat from Troughs or Bowls?")
                 .define("Eat From Trough/ Bowl", true);
+        GRASS_FILL = BUILDER.comment("How much one block of grass fills a mount's hunger meter (out of 100). Default is 20.")
+                .defineInRange("Grass Fill Amount", 20, 1, 100);
+        GRASS_FILL_LIMIT = BUILDER.comment("How full grass alone can make a mount (out of 100). Grain always fills it to 100. Default is 80.")
+                .defineInRange("Grass Fill Limit", 80, 1, 100);
+        SEEK_FOOD_BELOW = BUILDER.comment("Mounts go looking for grass or a trough once their hunger meter is at or below this (out of 100). Default is 60.")
+                .defineInRange("Look For Food At", 60, 0, 100);
+        TROUGH_SEARCH_RADIUS = BUILDER.comment("How far (in blocks) a hungry mount looks for a feed trough. Default is 16.")
+                .defineInRange("Trough Search Radius", 16, 1, 32);
+        GRASS_SEARCH_RADIUS = BUILDER.comment("How far (in blocks) a hungry mount looks for grass. Default is 10.")
+                .defineInRange("Grass Search Radius", 10, 1, 32);
+        GRAZE_ANYWAY_CHANCE = BUILDER.comment("When a trough and grass are both nearby, the percent chance a mount grazes instead of eating grain. Default is 25.")
+                .defineInRange("Graze Instead Of Grain Chance", 25, 0, 100);
+        EATING_TIME = BUILDER.comment("How long (in ticks) a mount stands and eats each bite. Default is 40 (2 seconds).")
+                .defineInRange("Eating Time", 40, 1, 200);
         HORSE_FOOD = BUILDER.define("Equines Need Food", true);
         HORSE_FEED_TICK = BUILDER.comment("The amount of time at which a equine/ camel/ caribou needs to be fed. Default is 48000 ticks.")
                 .define("Equine/ Camel/ Caribou Feed Tick", 48000);
