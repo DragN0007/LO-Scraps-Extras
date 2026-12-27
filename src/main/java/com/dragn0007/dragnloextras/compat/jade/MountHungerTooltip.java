@@ -35,7 +35,7 @@ public class MountHungerTooltip implements IEntityComponentProvider, IServerData
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
-        if (!data.contains("Fullness")) return;
+        if (!data.contains("Fullness") || !accessor.showDetails()) return;
         if (!accessor.getPlayer().isCreative()) return; // creative mode only
         if (data.getBoolean("Hungry")) {
             tooltip.add(Component.literal("Hungry").withStyle(ChatFormatting.RED));

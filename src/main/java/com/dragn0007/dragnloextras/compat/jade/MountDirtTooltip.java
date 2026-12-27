@@ -35,7 +35,7 @@ public class MountDirtTooltip implements IEntityComponentProvider, IServerDataPr
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
-        if (!data.contains("DirtLevel")) return;
+        if (!data.contains("DirtLevel") || !accessor.showDetails()) return;
         if (!accessor.getPlayer().isCreative()) return; // creative mode only
         int level = data.getInt("DirtLevel");
         String time = formatTicks(data.getInt("DirtierIn"));
