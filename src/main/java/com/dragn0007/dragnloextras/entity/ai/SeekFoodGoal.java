@@ -13,6 +13,8 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 import org.jetbrains.annotations.Nullable;
@@ -25,8 +27,12 @@ public class SeekFoodGoal extends Goal {
 
     // how far up/down it looks for food
     private static final int VERTICAL_RANGE = 3;
-    // how close it needs to be to eat
-    private static final double TROUGH_REACH = 2.5;
+    // troughs: measured from the edge of its body (hitbox), so it works for mounts of any size
+    private static final double TROUGH_REACH = 1.0;
+    // a big mount can't always get right up to a solid block, so its path to a trough may end up to 2 blocks away
+    private static final int TROUGH_PATH_ACCURACY = 2;
+    // DEBUG: prints what happens on the way to a trough. Set to false once troughs work.
+    private static final boolean DEBUG_TROUGH = true;
     private static final double GRASS_REACH = 1.5;
     // gives up if it can't get there fast enough (10 sec)
     private static final int GIVE_UP_TICKS = 200;
@@ -64,6 +70,7 @@ public class SeekFoodGoal extends Goal {
 
     @Override
     public void start() {
+        care.seekingFood = true;
         travelTicks = 0;
         eatTicks = 0;
         moveToTarget();
@@ -71,6 +78,8 @@ public class SeekFoodGoal extends Goal {
 
     @Override
     public void stop() {
+        if (DEBUG_TROUGH && food == Food.GRAIN && target != null && eatTicks == 0) System.out.println("[SeekFood] gave up on the trough at " + target.toShortString());
+        care.seekingFood = false;
         target = null;
         eatTicks = 0;
         mount.setEating(false);
@@ -189,9 +198,16 @@ public class SeekFoodGoal extends Goal {
     }
 
     private void moveToTarget() {
-        if (mount.isGroundTied()) return;
-        double y = food == Food.GRASS ? target.getY() + 1 : target.getY();
-        mount.getNavigation().moveTo(target.getX() + 0.5, y, target.getZ() + 0.5, speed);
+        if (mount.isGroundTied()) return; // ground-tied: only eats what it can already reach
+        if (food == Food.GRAIN) {
+            // trough: the trough is solid, so ask for a path that ends near it
+            Path path = mount.getNavigation().createPath(target, TROUGH_PATH_ACCURACY);
+            if (DEBUG_TROUGH && path == null) System.out.println("[SeekFood] no path to the trough at " + target.toShortString());
+            mount.getNavigation().moveTo(path, speed);
+        } else {
+            // grass: walk onto it
+            mount.getNavigation().moveTo(target.getX() + 0.5, target.getY() + 1, target.getZ() + 0.5, speed);
+        }
     }
 
     private boolean isCloseEnough() {
@@ -199,9 +215,11 @@ public class SeekFoodGoal extends Goal {
     }
 
     private boolean isCloseEnough(BlockPos pos) {
-        Vec3 spot = food == Food.GRASS ? Vec3.atBottomCenterOf(pos.above()) : Vec3.atCenterOf(pos);
-        double reach = food == Food.GRASS ? GRASS_REACH : TROUGH_REACH;
-        return mount.position().distanceToSqr(spot) <= reach * reach;
+        if (food == Food.GRAIN) {
+            // its body is within reach of the trough
+            return mount.getBoundingBox().inflate(TROUGH_REACH).intersects(new AABB(pos));
+        }
+        return mount.position().distanceToSqr(Vec3.atBottomCenterOf(pos.above())) <= GRASS_REACH * GRASS_REACH;
     }
 
     private void eat() {
@@ -214,6 +232,7 @@ public class SeekFoodGoal extends Goal {
                 int feed = trough.getFoodAmount(state) - eaten;
                 level.setBlockAndUpdate(target, state.setValue(FeedTroughBlock.FOOD_AMOUNT, feed).setValue(FeedTroughBlock.FEED, feed > 0));
                 care.eatGrain(eaten);
+                if (DEBUG_TROUGH) System.out.println("[SeekFood] ate " + eaten + " from the trough, " + feed + " left");
             }
         } else {
             eatGrass(level);
