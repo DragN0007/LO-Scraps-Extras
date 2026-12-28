@@ -35,6 +35,8 @@ public class FleeRainGoal extends Goal {
          return false;
       } else if (!this.level.isRaining()) {
          return false;
+      } else if (this.mob.getRandom().nextInt(reducedTickDelay(20)) != 0) {
+         return false;
       } else if (this.mob.isOnFire()) {
          return false;
       } else if (this.mob.isVehicle()) {
