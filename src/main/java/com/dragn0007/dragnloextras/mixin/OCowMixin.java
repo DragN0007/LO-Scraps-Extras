@@ -134,15 +134,16 @@ public abstract class OCowMixin extends AbstractOMount implements ISickModHolder
 
                 livestockOverhaulScraps$sickTick++;
 
-                double range = 5.0;
-                AABB searchBox = this.getBoundingBox().inflate(range);
-                List<LivingEntity> nearbyEntities = this.level().getEntitiesOfClass(LivingEntity.class, searchBox);
-
-                for (LivingEntity target : nearbyEntities) {
-                    if (target == this) continue;
-                    if (random.nextDouble() <= 0.001) {
-                        if (target.hasEffect(SEEffects.RABIES.get()) && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
-                            this.addEffect(new MobEffectInstance(SEEffects.RABIES.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
+                // checked once a second (not every tick); the chance is 20x so the odds stay the same
+                if (this.tickCount % 20 == 0) {
+                    AABB searchBox = this.getBoundingBox().inflate(5.0);
+                    List<LivingEntity> nearbyEntities = this.level().getEntitiesOfClass(LivingEntity.class, searchBox);
+                    for (LivingEntity target : nearbyEntities) {
+                        if (target == this) continue;
+                        if (random.nextDouble() <= 0.02) {
+                            if (target.hasEffect(SEEffects.RABIES.get()) && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
+                                this.addEffect(new MobEffectInstance(SEEffects.RABIES.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
+                            }
                         }
                     }
                 }

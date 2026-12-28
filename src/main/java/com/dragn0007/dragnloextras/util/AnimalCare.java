@@ -190,13 +190,15 @@ public abstract class AnimalCare {
 
         sickTick++;
 
-        // catching things from nearby animals
-        AABB searchBox = animal.getBoundingBox().inflate(5.0);
-        List<LivingEntity> nearby = animal.level().getEntitiesOfClass(LivingEntity.class, searchBox);
-        for (LivingEntity target : nearby) {
-            if (target == animal) continue;
-            if (random.nextDouble() <= 0.001) {
-                for (MobEffect effect : contagious()) catchFrom(target, effect);
+        // catching things from nearby animals: checked once a second; the chance is 20x so the odds stay the same
+        if (animal.tickCount % 20 == 0) {
+            AABB searchBox = animal.getBoundingBox().inflate(5.0);
+            List<LivingEntity> nearby = animal.level().getEntitiesOfClass(LivingEntity.class, searchBox);
+            for (LivingEntity target : nearby) {
+                if (target == animal) continue;
+                if (random.nextDouble() <= 0.02) {
+                    for (MobEffect effect : contagious()) catchFrom(target, effect);
+                }
             }
         }
 
