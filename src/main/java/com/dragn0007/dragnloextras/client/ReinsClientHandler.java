@@ -36,7 +36,6 @@ import java.util.function.Predicate;
 public class ReinsClientHandler {
 
     private static final boolean DEBUG_SHOW_ZONES = false;
-    private static final boolean DEBUG_HALTER = true;
 
     private static int lastToggleTick = -100;
     private static int lastHalterTick = -100;
