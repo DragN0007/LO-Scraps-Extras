@@ -72,13 +72,13 @@ public class ScrapsExtrasCommonConfig {
     public static final ForgeConfigSpec.BooleanValue TRAITS_SYSTEM;
     public static final ForgeConfigSpec.BooleanValue TRAITS_BY_BREED;
     public static final ForgeConfigSpec.BooleanValue GOOD_TRAITS_ONLY;
-    public static final ForgeConfigSpec.BooleanValue AGING;
-    public static final ForgeConfigSpec.BooleanValue DEATH_OLD_AGE;
-    public static final ForgeConfigSpec.ConfigValue<Integer> YEAR;
-    public static final ForgeConfigSpec.ConfigValue<Integer> DAY_TICKS;
-    public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_LIFESPAN;
-    public static final ForgeConfigSpec.ConfigValue<Integer> MEDIUM_LIFESPAN;
-    public static final ForgeConfigSpec.ConfigValue<Integer> LARGE_LIFESPAN;
+//    public static final ForgeConfigSpec.BooleanValue AGING;
+//    public static final ForgeConfigSpec.BooleanValue DEATH_OLD_AGE;
+//    public static final ForgeConfigSpec.ConfigValue<Integer> YEAR;
+//    public static final ForgeConfigSpec.ConfigValue<Integer> DAY_TICKS;
+//    public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_LIFESPAN;
+//    public static final ForgeConfigSpec.ConfigValue<Integer> MEDIUM_LIFESPAN;
+//    public static final ForgeConfigSpec.ConfigValue<Integer> LARGE_LIFESPAN;
 public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_GROWTH_TIME;
     public static final ForgeConfigSpec.ConfigValue<Integer> MEDIUM_GROWTH_TIME;
     public static final ForgeConfigSpec.ConfigValue<Integer> LARGE_GROWTH_TIME;
@@ -218,18 +218,18 @@ public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_GROWTH_TIME;
         BUILDER.pop();
 
         BUILDER.push("Aging");
-        AGING = BUILDER.define("Aging Enabled", true);
-        DEATH_OLD_AGE = BUILDER.define("Death by Old Age Enabled", false);
-        YEAR = BUILDER.comment("The amount of in-game days that add up to an entire in-game year. Default is 96. Used for animal lifespans.")
-                .define("Days per Year", 96);
-        DAY_TICKS = BUILDER.comment("The amount of ticks that add up to an entire in-game day. Default is 24000 (vanilla). Used for animal lifespans.")
-                .define("Ticks per Day", 24000);
-        SMALL_LIFESPAN = BUILDER.comment("The maximum lifespan, in years, that a small-sized animal will live. Default is 6 years.")
-                .define("Small Animal Lifespan", 6);
-        MEDIUM_LIFESPAN = BUILDER.comment("The maximum lifespan, in years, that a medium-sized animal will live. Default is 12 years.")
-                .define("Medium Animal Lifespan", 12);
-        LARGE_LIFESPAN = BUILDER.comment("The maximum lifespan, in years, that a large-sized animal will live. Default is 24 years.")
-                .define("Large Animal Lifespan", 24);
+//        AGING = BUILDER.define("Aging Enabled", true);
+//        DEATH_OLD_AGE = BUILDER.define("Death by Old Age Enabled", false);
+//        YEAR = BUILDER.comment("The amount of in-game days that add up to an entire in-game year. Default is 96. Used for animal lifespans.")
+//                .define("Days per Year", 96);
+//        DAY_TICKS = BUILDER.comment("The amount of ticks that add up to an entire in-game day. Default is 24000 (vanilla). Used for animal lifespans.")
+//                .define("Ticks per Day", 24000);
+//        SMALL_LIFESPAN = BUILDER.comment("The maximum lifespan, in years, that a small-sized animal will live. Default is 6 years.")
+//                .define("Small Animal Lifespan", 6);
+//        MEDIUM_LIFESPAN = BUILDER.comment("The maximum lifespan, in years, that a medium-sized animal will live. Default is 12 years.")
+//                .define("Medium Animal Lifespan", 12);
+//        LARGE_LIFESPAN = BUILDER.comment("The maximum lifespan, in years, that a large-sized animal will live. Default is 24 years.")
+//                .define("Large Animal Lifespan", 24);
         SMALL_GROWTH_TIME = BUILDER.comment("The amount of time it takes for a small-sized baby animal to grow up. Default is 168,000 ticks.")
                 .define("Small Animal Growth Time", 168000);
         MEDIUM_GROWTH_TIME = BUILDER.comment("The amount of time it takes for a medium-sized baby animal to grow up. Default is 252,000 ticks.")
