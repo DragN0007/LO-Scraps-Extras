@@ -26,7 +26,7 @@ public class ReinsRenderHelper {
 
         reinsBone.ifPresent(bone -> {
             bone.setHidden(held);
-            bone.setTrackingMatrices(true);
+            bone.setTrackingMatrices(held);
         });
 
         if (animatable instanceof Entity entity) {
