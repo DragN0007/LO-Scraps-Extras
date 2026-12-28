@@ -21,8 +21,7 @@ public class HoofPickItem extends Item {
 
     @Override
     public InteractionResult interactLivingEntity(ItemStack stack, Player pPlayer, LivingEntity entity, InteractionHand pUsedHand) {
-        if (!pPlayer.isCreative()) stack.setDamageValue(stack.getDamageValue() + 1);
-        if (stack.getDamageValue() > stack.getMaxDamage() - 1) stack.shrink(1);
+        stack.hurtAndBreak(1, pPlayer, p -> p.broadcastBreakEvent(pUsedHand)); //only does anything on the server, skips creative
         return InteractionResult.sidedSuccess(pPlayer.level().isClientSide);
     }
 

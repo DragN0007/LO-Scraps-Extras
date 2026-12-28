@@ -1,5 +1,6 @@
 package com.dragn0007.dragnloextras.effects;
 
+import com.dragn0007.dragnloextras.util.EffectTimers;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -13,27 +14,15 @@ public class EarInfectionEffect extends MobEffect {
     public EarInfectionEffect(MobEffectCategory pCategory, int pColor) {
         super(pCategory, pColor);
     }
-
-    @Unique
-    public boolean active = false;
-    @Unique
-    public boolean isActive() {
-        return this.active;
-    }
-    @Unique
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-    public int turnIntoInfectionTick = 0;
     Random random = new Random();
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
         if (!entity.level().isClientSide) {
             if (entity.hasEffect(SEEffects.EAR_INFECTION.get())) {
-                turnIntoInfectionTick++;
+                int turnIntoInfectionTick = EffectTimers.tick(entity, "ear_infection");
                 if (turnIntoInfectionTick >= ScrapsExtrasCommonConfig.INFECTION_TICK.get() && ScrapsExtrasCommonConfig.INFECTIONS.get()) {
-                    turnIntoInfectionTick = 0;
+                    EffectTimers.reset(entity, "ear_infection");
                     if (random.nextDouble() <= 0.008) {
                         entity.addEffect(new MobEffectInstance(SEEffects.INFECTION.get(), MobEffectInstance.INFINITE_DURATION, 1, true, false));
                     }

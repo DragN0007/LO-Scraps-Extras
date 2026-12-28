@@ -1,6 +1,7 @@
 package com.dragn0007.dragnloextras.effects;
 
 import com.dragn0007.dragnlivestock.entities.horse.OHorse;
+import com.dragn0007.dragnloextras.util.EffectTimers;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -15,17 +16,6 @@ public class RainRotEffect extends MobEffect {
         super(pCategory, pColor);
     }
 
-    @Unique
-    public boolean active = false;
-    @Unique
-    public boolean isActive() {
-        return this.active;
-    }
-    @Unique
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-    public int turnIntoInfectionTick = 0;
     Random random = new Random();
 
     @Override
@@ -34,14 +24,15 @@ public class RainRotEffect extends MobEffect {
             if (entity.hasEffect(SEEffects.RAIN_ROT.get())) {
                 int amp = entity.getEffect(SEEffects.RAIN_ROT.get()).getAmplifier();
                 int duration = entity.getEffect(SEEffects.RAIN_ROT.get()).getDuration();
-                this.setActive(entity instanceof OHorse horse && horse.isSaddled() && horse.isVehicle());
-                if (this.isActive()) {
+                boolean active = entity instanceof OHorse horse && horse.isSaddled() && horse.isVehicle();
+                if (entity.tickCount % (active ? 100 : 1200) != 0) return; //how often this runs, per animal
+                if (active) {
                     entity.hurt(entity.damageSources().generic(), 1F);
                 }
 
-                turnIntoInfectionTick++;
+                int turnIntoInfectionTick = EffectTimers.tick(entity, "rain_rot");
                 if (turnIntoInfectionTick >= ScrapsExtrasCommonConfig.INFECTION_TICK.get() && ScrapsExtrasCommonConfig.INFECTIONS.get()) {
-                    turnIntoInfectionTick = 0;
+                    EffectTimers.reset(entity, "rain_rot");
                     if (random.nextDouble() <= 0.0008) {
                         entity.addEffect(new MobEffectInstance(SEEffects.INFECTION.get(), MobEffectInstance.INFINITE_DURATION, 1, true, false));
                     }
@@ -53,11 +44,7 @@ public class RainRotEffect extends MobEffect {
     //how fast the entity takes damage (how fast applyEffectTick() is run)
     @Override
     public boolean isDurationEffectTick(int duration, int amplifier) {
-        if (this.isActive()) {
-            return duration % 100 == 0;
-        } else {
-            return duration % 1200 == 0;
-        }
+        return true;
     }
 
 }

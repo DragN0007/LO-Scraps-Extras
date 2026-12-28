@@ -1,5 +1,6 @@
 package com.dragn0007.dragnloextras.effects;
 
+import com.dragn0007.dragnloextras.util.EffectTimers;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -11,17 +12,15 @@ public class HungerEffect extends MobEffect {
         super(pCategory, pColor);
     }
 
-    public int immunityDamperTick;
-
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
         if (!entity.level().isClientSide) {
             if (entity.hasEffect(SEEffects.HUNGER.get())) {
                 int amp = entity.getEffect(SEEffects.HUNGER.get()).getAmplifier();
                 int duration = entity.getEffect(SEEffects.HUNGER.get()).getDuration();
-
+                int immunityDamperTick = EffectTimers.get(entity, "hunger");
                 if (ScrapsExtrasCommonConfig.FEEDING_SYSTEM.get())
-                    immunityDamperTick++;
+                    immunityDamperTick = EffectTimers.tick(entity, "hunger");
 
                 if (ScrapsExtrasCommonConfig.HUNGRY_IMMUNITY_DAMPER.get()) {
                     if (immunityDamperTick >= ScrapsExtrasCommonConfig.HUNGRY_IMMUNITY_DAMPER_TICK.get()) {

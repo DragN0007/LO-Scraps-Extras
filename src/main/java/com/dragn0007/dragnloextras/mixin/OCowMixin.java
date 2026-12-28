@@ -149,10 +149,10 @@ public abstract class OCowMixin extends AbstractOMount implements ISickModHolder
                 }
 
                 if (ScrapsExtrasCommonConfig.HOOF_ABSCESS.get()) {
-                    if (livestockOverhaulScraps$hoofPickTick >= 0)
+                    if (livestockOverhaulScraps$hoofPickTick > 0)
                         livestockOverhaulScraps$hoofPickTick--;
 
-                    if (livestockOverhaulScraps$hoofPickTick < ScrapsExtrasCommonConfig.HOOF_PICK_GRACE.get() &&
+                    if (livestockOverhaulScraps$hoofPickTick <= 0 &&
                             livestockOverhaulScraps$sickTick >= 72000 && livestockOverhaulScraps$becomeSickRand <= livestockOverhaulScraps$becomeSickChance) {
                         if (random.nextDouble() <= 0.10) {
                             this.addEffect(new MobEffectInstance(SEEffects.HOOF_ABSCESS.get(), MobEffectInstance.INFINITE_DURATION, 0, false, false));
@@ -199,6 +199,7 @@ public abstract class OCowMixin extends AbstractOMount implements ISickModHolder
         Item item = itemstack.getItem();
         if (itemstack.is(SEItems.HOOF_PICK.get())) {
             livestockOverhaulScraps$hoofPickTick = ScrapsExtrasCommonConfig.HOOF_PICK_GRACE.get();
+            itemstack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand)); //only does anything on the server
             cir.setReturnValue(InteractionResult.sidedSuccess(this.level().isClientSide()));
         }
     }
