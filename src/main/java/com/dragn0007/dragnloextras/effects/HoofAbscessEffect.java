@@ -1,6 +1,7 @@
 package com.dragn0007.dragnloextras.effects;
 
 import com.dragn0007.dragnlivestock.entities.horse.OHorse;
+import com.dragn0007.dragnloextras.util.EffectTimers;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -16,33 +17,23 @@ public class HoofAbscessEffect extends MobEffect {
         super(pCategory, pColor);
     }
 
-    @Unique
-    public boolean active = false;
-    @Unique
-    public boolean isActive() {
-        return this.active;
-    }
-    @Unique
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-    public int turnIntoInfectionTick = 0;
     Random random = new Random();
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
         if (!entity.level().isClientSide) {
             if (entity.hasEffect(SEEffects.HOOF_ABSCESS.get())) {
-                this.setActive(entity instanceof OHorse horse && horse.isVehicle());
-                if (this.isActive()) {
+                boolean active = entity instanceof OHorse horse && horse.isVehicle();
+                if (entity.tickCount % (active ? 20 : 1200) != 0) return; //how often this runs, per animal
+                if (active) {
                     entity.hurt(entity.damageSources().generic(), 1F);
                 }
 
                 entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1, false, false));
 
-                turnIntoInfectionTick++;
+                int turnIntoInfectionTick = EffectTimers.tick(entity, "hoof_abscess");
                 if (turnIntoInfectionTick >= ScrapsExtrasCommonConfig.INFECTION_TICK.get() && ScrapsExtrasCommonConfig.INFECTIONS.get()) {
-                    turnIntoInfectionTick = 0;
+                    EffectTimers.reset(entity, "hoof_abscess");
                     if (random.nextDouble() <= 0.0008) {
                         entity.addEffect(new MobEffectInstance(SEEffects.INFECTION.get(), MobEffectInstance.INFINITE_DURATION, 1, true, false));
                     }
@@ -54,11 +45,6 @@ public class HoofAbscessEffect extends MobEffect {
     //how fast the entity takes damage (how fast applyEffectTick() is run)
     @Override
     public boolean isDurationEffectTick(int duration, int amplifier) {
-        if (this.isActive()) {
-            return duration % 20 == 0;
-        } else {
-            return duration % 1200 == 0;
-        }
+        return true;
     }
-
 }

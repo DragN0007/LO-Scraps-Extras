@@ -140,8 +140,8 @@ public class MountCare extends AnimalCare {
 
         // hoof picking protects for a while
         if (ScrapsExtrasCommonConfig.HOOF_ABSCESS.get()) {
-            if (hoofPickTick >= 0) hoofPickTick--;
-            if (hoofPickTick < ScrapsExtrasCommonConfig.HOOF_PICK_GRACE.get())
+            if (hoofPickTick > 0) hoofPickTick--;
+            if (hoofPickTick <= 0)
                 maybeGetSick(SEEffects.HOOF_ABSCESS.get(), 0.10);
         }
     }
@@ -250,6 +250,7 @@ public class MountCare extends AnimalCare {
 
             if (stack.is(SEItems.HOOF_PICK.get())) {
                 hoofPickTick = ScrapsExtrasCommonConfig.HOOF_PICK_GRACE.get();
+                stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand)); //server side, so the client copy stays in sync
                 return done();
             }
 

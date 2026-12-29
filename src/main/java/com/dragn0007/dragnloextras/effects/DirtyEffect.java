@@ -1,5 +1,6 @@
 package com.dragn0007.dragnloextras.effects;
 
+import com.dragn0007.dragnloextras.util.EffectTimers;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -11,17 +12,15 @@ public class DirtyEffect extends MobEffect {
         super(pCategory, pColor);
     }
 
-    public int immunityDamperTick;
-
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
         if (!entity.level().isClientSide) {
             if (entity.hasEffect(SEEffects.DIRTY.get())) {
                 int amp = entity.getEffect(SEEffects.DIRTY.get()).getAmplifier();
                 int duration = entity.getEffect(SEEffects.DIRTY.get()).getDuration();
-
+                int immunityDamperTick = EffectTimers.get(entity, "dirty");
                 if (ScrapsExtrasCommonConfig.HYGIENE_SYSTEM.get() && ScrapsExtrasCommonConfig.DIRTY_IMMUNITY_DAMPER.get())
-                    immunityDamperTick++;
+                    immunityDamperTick = EffectTimers.tick(entity, "dirty");
 
                 if (ScrapsExtrasCommonConfig.DIRTY_IMMUNITY_DAMPER.get()) {
                     if (immunityDamperTick >= ScrapsExtrasCommonConfig.DIRTY_IMMUNITY_DAMPER_TICK.get()) {

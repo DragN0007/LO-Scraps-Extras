@@ -231,8 +231,8 @@ public abstract class AnimalCare {
     // heartworm medicine protects for a while
     protected void tickHeartworms(double chance) {
         if (!ScrapsExtrasCommonConfig.HEARTWORMS.get()) return;
-        if (heartwormMedTick >= 0) heartwormMedTick--;
-        if (heartwormMedTick < ScrapsExtrasCommonConfig.HEARTWORM_MED_GRACE.get()) maybeGetSick(SEEffects.HEARTWORMS.get(), chance);
+        if (heartwormMedTick > 0) heartwormMedTick--;
+        if (heartwormMedTick <= 0) maybeGetSick(SEEffects.HEARTWORMS.get(), chance);
     }
 
     protected void addForever(MobEffect effect) {
@@ -410,11 +410,14 @@ public abstract class AnimalCare {
             });
             if (animal.hasEffect(SEEffects.DIRTY.get())) animal.removeEffect(SEEffects.DIRTY.get());
             animal.playSound(SoundEvents.BRUSH_GENERIC, 0.5f, 1f);
+            stack.hurtAndBreak(1, player, p -> p.broadcastBreakEvent(hand)); //server side, so the client copy stays in sync
             return done();
         }
 
         if (stack.is(SEItems.HEARTWORM_MEDICINE.get())) {
             heartwormMedTick = ScrapsExtrasCommonConfig.HEARTWORM_MED_GRACE.get();
+            if (animal.hasEffect(SEEffects.HEARTWORMS.get())) animal.removeEffect(SEEffects.HEARTWORMS.get());
+            if (!player.getAbilities().instabuild) stack.shrink(1);
             return done();
         }
 

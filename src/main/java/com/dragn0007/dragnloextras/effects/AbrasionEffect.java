@@ -1,5 +1,6 @@
 package com.dragn0007.dragnloextras.effects;
 
+import com.dragn0007.dragnloextras.util.EffectTimers;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -13,16 +14,15 @@ public class AbrasionEffect extends MobEffect {
         super(pCategory, pColor);
     }
 
-    public int turnIntoInfectionTick = 0;
     Random random = new Random();
 
     @Override
     public void applyEffectTick(LivingEntity entity, int amplifier) {
         if (!entity.level().isClientSide) {
             if (entity.hasEffect(SEEffects.ABRASION.get())) {
-                turnIntoInfectionTick++;
+                int turnIntoInfectionTick = EffectTimers.tick(entity, "abrasion");
                 if (turnIntoInfectionTick >= ScrapsExtrasCommonConfig.INFECTION_TICK.get() && ScrapsExtrasCommonConfig.INFECTIONS.get()) {
-                    turnIntoInfectionTick = 0;
+                    EffectTimers.reset(entity, "abrasion");
                     if (random.nextDouble() <= 0.01) {
                         entity.addEffect(new MobEffectInstance(SEEffects.INFECTION.get(), MobEffectInstance.INFINITE_DURATION, 1, true, false));
                     }
