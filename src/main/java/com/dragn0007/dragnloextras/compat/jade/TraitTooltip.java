@@ -27,7 +27,7 @@ public class TraitTooltip implements IEntityComponentProvider, IServerDataProvid
     @Override
     public void appendTooltip(ITooltip tooltip, EntityAccessor accessor, IPluginConfig config) {
         CompoundTag data = accessor.getServerData();
-        if (!data.contains("Trait")) return;
+        if (!data.contains("Trait") || !accessor.showDetails()) return;
         int trait = data.getInt("Trait");
         ChatFormatting colour = (trait < 0 || trait == 13) ? ChatFormatting.GRAY : Trait.isBad(trait) ? ChatFormatting.RED : ChatFormatting.GREEN;
         tooltip.add(Component.literal("Trait: ").append(Component.literal(Trait.displayName(trait)).withStyle(colour)));
