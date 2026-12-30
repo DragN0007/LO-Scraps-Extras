@@ -130,7 +130,7 @@ public abstract class AnimalCare {
     public void addGoals(GoalSelector goals) {
         goals.addGoal(0, createSleepGoal());
         goals.addGoal(1, new FleeRainGoal(animal, 1.2F));
-        goals.addGoal(3, new SeekFoodGoal(animal, this, 1.0));
+        goals.addGoal(2, new SeekFoodGoal(animal, this, 1.0));
         // rabid animals attack
         goals.addGoal(1, new NearestAttackableTargetGoal<>(animal, LivingEntity.class, 10, true, false, entity ->
                 isAttackTarget(entity) && !animal.isBaby() && animal.hasEffect(SEEffects.RABIES.get())));
