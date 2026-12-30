@@ -17,7 +17,7 @@ import java.util.Optional;
 @Mod.EventBusSubscriber(modid = ScrapsExtras.MODID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class SENetwork {
 
-    public static final String PROTOCOL_VERSION = "1";
+    public static final String PROTOCOL_VERSION = "2";
     public static final SimpleChannel INSTANCE = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(ScrapsExtras.MODID, "se_network"),
             () -> PROTOCOL_VERSION,
