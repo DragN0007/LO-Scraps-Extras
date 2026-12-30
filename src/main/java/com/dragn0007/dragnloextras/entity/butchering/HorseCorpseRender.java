@@ -21,7 +21,7 @@ public class HorseCorpseRender extends GeoEntityRenderer<HorseCorpse> {
     }
 
     @Override
-    public void preRender(PoseStack poseStack, HorseCorpse entity, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+    public void preRender(PoseStack poseStack, HorseCorpse animatable, BakedGeoModel model, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         Optional<GeoBone> body = this.getGeoModel().getBone("body");
         Optional<GeoBone> head = this.getGeoModel().getBone("head");
         Optional<GeoBone> neck = this.getGeoModel().getBone("neck");
@@ -69,43 +69,43 @@ public class HorseCorpseRender extends GeoEntityRenderer<HorseCorpse> {
             if (feathering_bl.isPresent()) {feathering_bl.ifPresent(b -> b.setHidden(true));}
         }
         if (atCullDistance) return;
-        
-        if (entity.getButcherStage() == 0) {
+
+        if (animatable.getButcherStage() == 0) {
             head.ifPresent(b -> b.setHidden(false));
             neck.ifPresent(b -> b.setHidden(false));
             front_left_leg.ifPresent(b -> b.setHidden(false));
             front_right_leg.ifPresent(b -> b.setHidden(false));
             back_left_leg.ifPresent(b -> b.setHidden(false));
             back_right_leg.ifPresent(b -> b.setHidden(false));
-        } else if (entity.getButcherStage() == 1) {
+        } else if (animatable.getButcherStage() == 1) {
             head.ifPresent(b -> b.setHidden(true));
             neck.ifPresent(b -> b.setHidden(true));
             front_left_leg.ifPresent(b -> b.setHidden(false));
             front_right_leg.ifPresent(b -> b.setHidden(false));
             back_left_leg.ifPresent(b -> b.setHidden(false));
             back_right_leg.ifPresent(b -> b.setHidden(false));
-        } else if (entity.getButcherStage() == 2) {
+        } else if (animatable.getButcherStage() == 2) {
             head.ifPresent(b -> b.setHidden(true));
             neck.ifPresent(b -> b.setHidden(true));
             front_left_leg.ifPresent(b -> b.setHidden(true));
             front_right_leg.ifPresent(b -> b.setHidden(false));
             back_left_leg.ifPresent(b -> b.setHidden(false));
             back_right_leg.ifPresent(b -> b.setHidden(false));
-        } else if (entity.getButcherStage() == 3) {
+        } else if (animatable.getButcherStage() == 3) {
             head.ifPresent(b -> b.setHidden(true));
             neck.ifPresent(b -> b.setHidden(true));
             front_left_leg.ifPresent(b -> b.setHidden(true));
             front_right_leg.ifPresent(b -> b.setHidden(true));
             back_left_leg.ifPresent(b -> b.setHidden(false));
             back_right_leg.ifPresent(b -> b.setHidden(false));
-        } else if (entity.getButcherStage() == 4) {
+        } else if (animatable.getButcherStage() == 4) {
             head.ifPresent(b -> b.setHidden(true));
             neck.ifPresent(b -> b.setHidden(true));
             front_left_leg.ifPresent(b -> b.setHidden(true));
             front_right_leg.ifPresent(b -> b.setHidden(true));
             back_left_leg.ifPresent(b -> b.setHidden(true));
             back_right_leg.ifPresent(b -> b.setHidden(false));
-        } else if (entity.getButcherStage() == 5) {
+        } else if (animatable.getButcherStage() == 5) {
             head.ifPresent(b -> b.setHidden(true));
             neck.ifPresent(b -> b.setHidden(true));
             front_left_leg.ifPresent(b -> b.setHidden(true));
@@ -122,5 +122,4 @@ public class HorseCorpseRender extends GeoEntityRenderer<HorseCorpse> {
         }
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
     }
-
 }

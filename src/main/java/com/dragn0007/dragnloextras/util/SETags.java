@@ -1,6 +1,5 @@
 package com.dragn0007.dragnloextras.util;
 
-import com.dragn0007.dragnlivestock.LivestockOverhaul;
 import com.dragn0007.dragnlivestock.entities.EntityTypes;
 import com.dragn0007.dragnloextras.ScrapsExtras;
 import com.dragn0007.dragnpets.entities.POEntityTypes;
@@ -19,18 +18,14 @@ public class SETags {
 
     public static class Items {
         public static final TagKey<Item> BUTCHERING_TOOLS = forgeTag("butchering_tools");
+        public static final TagKey<Item> RAW_MEATS = forgeTag("raw_meats");
         public static final TagKey<Item> GRAINS = forgeTag("grains");
         public static final TagKey<Item> GRAIN_FEED = tag("grain_feed");
         public static final TagKey<Item> HEARTY_GRAIN_FEED = tag("hearty_grain_feed");
         public static final TagKey<Item> KIBBLE = tag("kibble");
         public static final TagKey<Item> HEARTY_KIBBLE = tag("hearty_kibble");
-
-        public static TagKey<Item> forgeTag (String name) {
-            return ItemTags.create(new ResourceLocation("forge", name));
-        }
-        public static TagKey<Item> tag (String name) {
-            return ItemTags.create(new ResourceLocation(ScrapsExtras.MODID, name));
-        }
+        public static TagKey<Item> forgeTag (String name) {return ItemTags.create(new ResourceLocation("forge", name));}
+        public static TagKey<Item> tag (String name) {return ItemTags.create(new ResourceLocation(ScrapsExtras.MODID, name));}
     }
 
     public static class Entity_Types {
@@ -40,23 +35,15 @@ public class SETags {
         public static final TagKey<EntityType<?>> TRAITABLE = tag("traitable");
         public static final TagKey<EntityType<?>> FEEDABLE_GRAIN_FEED = tag("feedable_grain_feed");
         public static final TagKey<EntityType<?>> FEEDABLE_KIBBLE = tag("feedable_kibble");
-
-        public static TagKey<EntityType<?>> forgeTag(String name) {
-            return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("forge", name));
-        }
-        public static TagKey<EntityType<?>> tag(String name) {
-            return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(LivestockOverhaul.MODID, name));
-        }
+        public static TagKey<EntityType<?>> forgeTag(String name) {return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation("forge", name));}
+        public static TagKey<EntityType<?>> tag(String name) {return TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(ScrapsExtras.MODID, name));}
     }
 
     public static class Blocks {
         public static final TagKey<Block> EDIBLE_GRASS = forgeTag("edible_grass");
         public static final TagKey<Block> FEED_TROUGHS = forgeTag("feed_troughs");
         public static final TagKey<Block> FEED_BOWLS = forgeTag("feed_bowls");
-
-        public static TagKey<Block> forgeTag (String name) {
-            return BlockTags.create(new ResourceLocation("forge", name));
-        }
+        public static TagKey<Block> forgeTag (String name) {return BlockTags.create(new ResourceLocation("forge", name));}
     }
 
     public static final Set<EntityType<?>> CAPABLE = Set.of( //if you break this tag, this entire mod, basically, wont work. no pressure tho

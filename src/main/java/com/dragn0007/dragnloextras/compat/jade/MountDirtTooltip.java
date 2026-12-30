@@ -1,10 +1,9 @@
 package com.dragn0007.dragnloextras.compat.jade;
 
-import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
 import com.dragn0007.dragnloextras.ScrapsExtras;
-import com.dragn0007.dragnloextras.util.AnimalCare;
-import com.dragn0007.dragnloextras.util.MountCare;
+import com.dragn0007.dragnloextras.util.ScrapsExtrasClientConfig;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
+import com.dragn0007.dragnloextras.util.care.AnimalCare;
 import com.dragn0007.dragnloextras.util.impls.ICareHolder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -22,7 +21,7 @@ public class MountDirtTooltip implements IEntityComponentProvider, IServerDataPr
 
     @Override
     public void appendServerData(CompoundTag data, EntityAccessor accessor) {
-        if (!accessor.getPlayer().isCreative()) return;
+        if (!ScrapsExtrasCommonConfig.SEE_EXTRA_INFO.get() || !ScrapsExtrasClientConfig.SEE_EXTRA_INFO.get()) return;
         if (!ScrapsExtrasCommonConfig.HYGIENE_SYSTEM.get()) return;
         if (accessor.getEntity() instanceof ICareHolder holder) {
             AnimalCare care = holder.scrapsExtras$getCare();

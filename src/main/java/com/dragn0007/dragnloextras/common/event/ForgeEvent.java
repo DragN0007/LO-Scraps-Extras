@@ -438,7 +438,7 @@ public class ForgeEvent {
             case 10 -> "Trait: Laggard \nLaggards are slow on their feet.\n";
             case 11 -> "Trait: Frail \nFrail animals have less overall health and are slightly more likely to get sick from common illnesses.\n";
             case 12 -> "Trait: Hot-Headed \nHot-Headed animals might attack you or other animals out of anger on occasion.\n";
-            case 13 -> "Trait: None \nThis animal seems to have no notable personality or physical trait.\n";
+            case -1, 13 -> "Trait: None \nThis animal seems to have no notable personality or physical trait.\n";
             case 14 -> "Trait: Swimmer \nSwimmer animals are faster at swimming.\n";
             case 15 -> "Trait: Sinker \nSinker animals are slower while swimming.\n";
             default -> "Trait: Unknown\n";
