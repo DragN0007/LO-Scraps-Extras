@@ -224,7 +224,8 @@ public abstract class AnimalCare {
 
     // true if this animal's sickness roll is low enough to catch things
     protected boolean canGetSick() {
-        return becomeSickRand <= becomeSickChance;
+        int chance = becomeSickChance + (animal.hasEffect(SEEffects.IMMUNOCOMPROMISED.get()) ? 25 : 0);
+        return becomeSickRand <= chance;
     }
 
     // a sick check is due and this animal can get sick
@@ -452,8 +453,10 @@ public abstract class AnimalCare {
         feed(player, stack, amount);
         animal.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 12000, 0, false, false));
         animal.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 12000, 0, false, false));
-        becomeSickChanceMod = becomeSickChanceMod - 25;
-        becomeSickChance = Math.max(0, becomeSickChanceMod);
+        int before = becomeSickChance;
+        becomeSickChance = Math.max(0, becomeSickChance - 25);
+        becomeSickChanceMod += becomeSickChance - before;
+        sickModDissipateTick = SICK_PERIOD;
     }
 
     // -- saving --
