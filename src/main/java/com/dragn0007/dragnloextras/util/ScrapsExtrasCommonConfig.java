@@ -88,6 +88,7 @@ public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_GROWTH_TIME;
     public static final ForgeConfigSpec.BooleanValue SLEEPING;
     public static final ForgeConfigSpec.BooleanValue SWIMMING;
     public static final ForgeConfigSpec.ConfigValue<Integer> CORPSE_DECOMP_TIMER;
+    public static final ForgeConfigSpec.BooleanValue SEE_EXTRA_INFO;
     public static final ForgeConfigSpec.BooleanValue REINS;
 
     static {
@@ -247,6 +248,7 @@ public static final ForgeConfigSpec.ConfigValue<Integer> SMALL_GROWTH_TIME;
         SWIMMING = BUILDER.define("Mounts Can Swim", true);
         CORPSE_DECOMP_TIMER = BUILDER.comment("The amount of time it takes for an animal carcass to decompose (despawn). Default is 6000 ticks (5 minutes).")
                 .define("Animal Carcass Despawn Time", 6000);
+        SEE_EXTRA_INFO = BUILDER.define("Survival Players See Hunger & Dirtiness (Jade Display)", true);
         BUILDER.pop();
 
         SPEC = BUILDER.build();

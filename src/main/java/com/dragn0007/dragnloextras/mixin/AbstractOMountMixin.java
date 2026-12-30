@@ -45,8 +45,7 @@ public abstract class AbstractOMountMixin extends AbstractChestedHorse implement
 
     public AbstractOMountMixin(EntityType<? extends AbstractOMountMixin> entityType, Level level) {super(entityType, level);}
 
-    @Unique
-    private int scrapsExtras$waterTicks = 0;
+    @Unique private int scrapsExtras$waterTicks = 0;
     @Unique private boolean scrapsExtras$heldByReins = false;
     @Unique @Nullable
     private UUID scrapsExtras$pendingHolder = null;
