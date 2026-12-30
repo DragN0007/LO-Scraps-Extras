@@ -1,7 +1,7 @@
 package com.dragn0007.dragnloextras.mixin;
 
 import com.dragn0007.dragnloextras.util.BaseImmunityHelper;
-import com.dragn0007.dragnloextras.util.BaseTraitHelper;
+import com.dragn0007.dragnloextras.util.traits.BaseTraitHelper;
 import com.dragn0007.dragnpets.entities.cat.OCat;
 import com.dragn0007.dragnpets.entities.dog.ODog;
 import com.dragn0007.dragnpets.entities.ocelot.OOcelot;

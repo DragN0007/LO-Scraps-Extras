@@ -1,10 +1,11 @@
-package com.dragn0007.dragnloextras.util;
+package com.dragn0007.dragnloextras.util.care;
 
 import com.dragn0007.dragnloextras.blocks.custom.FeedBowlBlock;
 import com.dragn0007.dragnloextras.capabilities.SECapabilities;
 import com.dragn0007.dragnloextras.effects.SEEffects;
 import com.dragn0007.dragnloextras.items.SEItems;
 import com.dragn0007.dragnloextras.network.SyncSpikeCollarLayerPacket;
+import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import com.dragn0007.dragnpets.entities.wolf.OWolf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;

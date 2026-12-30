@@ -1,7 +1,6 @@
 package com.dragn0007.dragnloextras.effects;
 
 import com.dragn0007.dragnloextras.ScrapsExtras;
-import com.dragn0007.dragnloextras.effects.traits.*;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -17,7 +16,7 @@ public class SEEffects {
 
     //Ailments
     public static final RegistryObject<MobEffect> IMMUNOCOMPROMISED = MOB_EFFECTS.register("immunocompromised",
-            () -> new ImmunocomprimisedEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
+            () -> new ImmunocompromisedEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
 
     public static final RegistryObject<MobEffect> DIRTY = MOB_EFFECTS.register("dirty",
             () -> new DirtyEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
@@ -60,39 +59,6 @@ public class SEEffects {
 
     public static final RegistryObject<MobEffect> HUNGER = MOB_EFFECTS.register("hunger",
             () -> new HungerEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
-
-    //Traits
-    public static final RegistryObject<MobEffect> BRAVE = MOB_EFFECTS.register("brave",
-            () -> new BraveEffect(MobEffectCategory.BENEFICIAL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> IMMUNOCOMPETENT = MOB_EFFECTS.register("immunocompetent",
-            () -> new ImmunocompetentEffect(MobEffectCategory.BENEFICIAL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> SWIFT = MOB_EFFECTS.register("swift",
-            () -> new SwiftEffect(MobEffectCategory.BENEFICIAL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> VAULTER = MOB_EFFECTS.register("vaulter",
-            () -> new VaulterEffect(MobEffectCategory.BENEFICIAL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> CLIMBER = MOB_EFFECTS.register("climber",
-            () -> new ClimberEffect(MobEffectCategory.BENEFICIAL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> BUSTER = MOB_EFFECTS.register("buster",
-            () -> new BusterEffect(MobEffectCategory.BENEFICIAL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> STURDY = MOB_EFFECTS.register("sturdy",
-            () -> new SturdyEffect(MobEffectCategory.BENEFICIAL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> SWIMMER = MOB_EFFECTS.register("swimmer",
-            () -> new SwimmerEffect(MobEffectCategory.BENEFICIAL, 0x5c0d12));
-
-    public static final RegistryObject<MobEffect> COWARDLY = MOB_EFFECTS.register("cowardly",
-            () -> new CowardlyEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> IMMUNOSUPPRESSED = MOB_EFFECTS.register("immunosuppressed",
-            () -> new ImmunosuppressedEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> STUBBORN = MOB_EFFECTS.register("stubborn",
-            () -> new StubbornEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> LAGGARD = MOB_EFFECTS.register("laggard",
-            () -> new LaggardEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> FRAIL = MOB_EFFECTS.register("frail",
-            () -> new UnusedTraitEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> MEAN = MOB_EFFECTS.register("mean",
-            () -> new UnusedTraitEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
-    public static final RegistryObject<MobEffect> SINKER = MOB_EFFECTS.register("sinker",
-            () -> new SinkerEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
 
     public static void register(IEventBus eventBus) {
         MOB_EFFECTS.register(eventBus);

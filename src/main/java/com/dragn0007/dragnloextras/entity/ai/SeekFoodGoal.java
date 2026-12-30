@@ -1,8 +1,8 @@
 package com.dragn0007.dragnloextras.entity.ai;
 
-import com.dragn0007.dragnloextras.util.AnimalCare;
 import com.dragn0007.dragnloextras.util.SETags;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
+import com.dragn0007.dragnloextras.util.care.AnimalCare;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.goal.Goal;

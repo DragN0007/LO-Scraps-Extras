@@ -2,9 +2,8 @@ package com.dragn0007.dragnloextras.mixin;
 
 import com.dragn0007.dragnlivestock.entities.mule.OMule;
 import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
-import com.dragn0007.dragnloextras.capabilities.DirtyCapabilityInterface;
-import com.dragn0007.dragnloextras.util.AnimalCare;
-import com.dragn0007.dragnloextras.util.MountCare;
+import com.dragn0007.dragnloextras.util.care.AnimalCare;
+import com.dragn0007.dragnloextras.util.care.MountCare;
 import com.dragn0007.dragnloextras.util.impls.ICareHolder;
 import com.dragn0007.dragnloextras.util.impls.IHungerHolder;
 import com.dragn0007.dragnloextras.util.impls.ISickModHolder;
