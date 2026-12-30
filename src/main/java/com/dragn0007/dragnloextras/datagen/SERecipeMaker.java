@@ -23,9 +23,7 @@ import net.minecraftforge.common.crafting.conditions.IConditionBuilder;
 import java.util.function.Consumer;
 
 public class SERecipeMaker extends RecipeProvider implements IConditionBuilder {
-    public SERecipeMaker(PackOutput pOutput) {
-        super(pOutput);
-    }
+    public SERecipeMaker(PackOutput pOutput) {super(pOutput);}
 
     public void buildRecipes(Consumer<FinishedRecipe> pFinishedRecipeConsumer) {
         buildCommonRecipes(pFinishedRecipeConsumer);
@@ -90,7 +88,7 @@ public class SERecipeMaker extends RecipeProvider implements IConditionBuilder {
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, SEItems.HEARTY_KIBBLE.get())
                 .requires(SETags.Items.GRAINS)
-                .requires(LOTags.Items.RAW_MEATS)
+                .requires(SETags.Items.RAW_MEATS)
                 .requires(Items.BONE)
                 .requires(Items.BLAZE_POWDER)
                 .unlockedBy("has_meat", inventoryTrigger(ItemPredicate.Builder.item()
@@ -109,7 +107,7 @@ public class SERecipeMaker extends RecipeProvider implements IConditionBuilder {
 
         ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, SEItems.KIBBLE.get())
                 .requires(SETags.Items.GRAINS)
-                .requires(LOTags.Items.RAW_MEATS)
+                .requires(SETags.Items.RAW_MEATS)
                 .unlockedBy("has_meat", inventoryTrigger(ItemPredicate.Builder.item()
                         .of(LOTags.Items.RAW_MEATS).build()))
                 .save(pFinishedRecipeConsumer);
@@ -699,7 +697,6 @@ public class SERecipeMaker extends RecipeProvider implements IConditionBuilder {
 //                                ::save).build
 //                        (pFinishedRecipeConsumer, new ResourceLocation(ScrapsExtras.MODID, SEItems.STETHOSCOPE.get() + "_tfc"));
 //
-//
 //        ConditionalRecipe.builder()
 //                .addCondition(new TFCCondition(new ResourceLocation(ScrapsExtras.MODID, "tfc_condition")))
 //                .addRecipe(
@@ -725,5 +722,4 @@ public class SERecipeMaker extends RecipeProvider implements IConditionBuilder {
 //                                ::save).build
 //                        (pFinishedRecipeConsumer, new ResourceLocation(ScrapsExtras.MODID, SEItems.RAWHIDE_SADDLE.get() + "_tfc"));
     }
-
 }

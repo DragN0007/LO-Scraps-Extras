@@ -113,7 +113,7 @@ dependencies {
     implementation fg.deobf("curse.maven:worldedit-225608:4586218")
     implementation fg.deobf("curse.maven:patchouli-306770:4966125")
 
-    //TODO: Datagen reminder
+    //TODO: enable implementations & uncomment TFC recipes before re-datagen
 //    implementation fg.deobf("curse.maven:architectury-api-419699:5137938")
 //    implementation fg.deobf("curse.maven:terrafirmacraft-302973:5943050")
 }
