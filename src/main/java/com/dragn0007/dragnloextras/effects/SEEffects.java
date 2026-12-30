@@ -16,7 +16,7 @@ public class SEEffects {
 
     //Ailments
     public static final RegistryObject<MobEffect> IMMUNOCOMPROMISED = MOB_EFFECTS.register("immunocompromised",
-            () -> new ImmunocomprimisedEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
+            () -> new ImmunocompromisedEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
 
     public static final RegistryObject<MobEffect> DIRTY = MOB_EFFECTS.register("dirty",
             () -> new DirtyEffect(MobEffectCategory.HARMFUL, 0x5c0d12));
