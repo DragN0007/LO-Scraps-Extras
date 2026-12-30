@@ -1,6 +1,6 @@
 package com.dragn0007.dragnloextras.entity.ai;
 
-import com.dragn0007.dragnloextras.effects.SEEffects;
+import com.dragn0007.dragnloextras.util.traits.TraitStats;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -52,7 +52,7 @@ public class VaulterLeapAtTargetGoal extends Goal {
          vec31 = vec31.normalize().scale(0.4D).add(vec3.scale(0.2D));
       }
 
-      if (this.mob.hasEffect(SEEffects.VAULTER.get())) {
+      if (TraitStats.trait(this.mob) == 3) {
          this.mob.setDeltaMovement(vec31.x, (double) this.yd  * 1.5, vec31.z);
       } else {
          this.mob.setDeltaMovement(vec31.x, (double) this.yd, vec31.z);

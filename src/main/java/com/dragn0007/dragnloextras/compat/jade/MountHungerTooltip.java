@@ -1,9 +1,7 @@
 package com.dragn0007.dragnloextras.compat.jade;
 
-import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
 import com.dragn0007.dragnloextras.ScrapsExtras;
-import com.dragn0007.dragnloextras.util.AnimalCare;
-import com.dragn0007.dragnloextras.util.MountCare;
+import com.dragn0007.dragnloextras.util.care.AnimalCare;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import com.dragn0007.dragnloextras.util.impls.ICareHolder;
 import net.minecraft.ChatFormatting;

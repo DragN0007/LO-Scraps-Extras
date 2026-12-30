@@ -1,6 +1,6 @@
 package com.dragn0007.dragnloextras.entity.ai;
 
-import com.dragn0007.dragnloextras.util.AnimalCare;
+import com.dragn0007.dragnloextras.util.care.AnimalCare;
 import com.dragn0007.dragnloextras.util.SETags;
 import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
 import net.minecraft.core.BlockPos;

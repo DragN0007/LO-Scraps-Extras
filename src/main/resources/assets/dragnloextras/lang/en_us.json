@@ -107,7 +107,6 @@
   "block.dragnloextras.spruce_feed_trough": "Spruce Feed Trough",
   "block.dragnloextras.warped_feed_trough": "Warped Feed Trough",
 
-
   "item.dragnloextras.beef_brisket": "Raw Beef Brisket",
   "item.dragnloextras.beef_chuck": "Raw Beef Chuck",
   "item.dragnloextras.beef_rib": "Raw Beef Rib",
@@ -194,7 +193,6 @@
   "item.dragnloextras.cooked_salmon_fillet": "Cooked Salmon Fillet",
   "item.dragnloextras.cooked_cod_fillet": "Cooked Cod Fillet",
 
-
   "effect.dragnloextras.immunocompromised": "Immunocompromised",
   "effect.dragnloextras.dirty": "Dirty",
   "effect.dragnloextras.infection": "Infection",
@@ -211,23 +209,6 @@
   "effect.dragnloextras.saddle_sore": "Saddle Sore",
   "effect.dragnloextras.hunger": "Starving",
 
-  "effect.dragnloextras.brave": "Trait: Brave",
-  "effect.dragnloextras.immunocompetent": "Trait: Immunocompetent",
-  "effect.dragnloextras.swift": "Trait: Swift",
-  "effect.dragnloextras.vaulter": "Trait: Vaulter",
-  "effect.dragnloextras.climber": "Trait: Climber",
-  "effect.dragnloextras.buster": "Trait: Buster",
-  "effect.dragnloextras.sturdy": "Trait: Sturdy",
-  "effect.dragnloextras.swimmer": "Trait: Swimmer",
-  "effect.dragnloextras.cowardly": "Trait: Cowardly",
-  "effect.dragnloextras.immunosuppressed": "Trait: Immunosuppressed",
-  "effect.dragnloextras.stubborn": "Trait: Stubborn",
-  "effect.dragnloextras.laggard": "Trait: Laggard",
-  "effect.dragnloextras.frail": "Trait: Frail",
-  "effect.dragnloextras.mean": "Trait: Hot-Headed",
-  "effect.dragnloextras.sinker": "Trait: Sinker",
-  
-  
   "tooltip.dragnloextras.medicals_disabled.tooltip": "Animal Treatments have been disabled on this server / world.",
   "tooltip.dragnloextras.hygiene_disabled.tooltip": "Animal Hygiene has been disabled on this server / world.",
   "tooltip.dragnloextras.food_disabled.tooltip": "Animal Hunger has been disabled on this server / world.",

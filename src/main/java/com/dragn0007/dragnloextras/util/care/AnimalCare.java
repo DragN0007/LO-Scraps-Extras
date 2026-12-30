@@ -1,9 +1,8 @@
-package com.dragn0007.dragnloextras.util;
+package com.dragn0007.dragnloextras.util.care;
 
 import com.dragn0007.dragnloextras.capabilities.ImmunityCapabilityInterface;
 import com.dragn0007.dragnloextras.capabilities.SECapabilities;
 import com.dragn0007.dragnloextras.capabilities.SleepingCapabilityInterface;
-import com.dragn0007.dragnloextras.capabilities.TraitCapabilityInterface;
 import com.dragn0007.dragnloextras.effects.SEEffects;
 import com.dragn0007.dragnloextras.entity.ai.FleeRainGoal;
 import com.dragn0007.dragnloextras.entity.ai.SeekFoodGoal;
@@ -11,6 +10,12 @@ import com.dragn0007.dragnloextras.entity.ai.SleepGoal;
 import com.dragn0007.dragnloextras.items.SEItems;
 import com.dragn0007.dragnloextras.network.SyncDirtyLayerPacket;
 import com.dragn0007.dragnloextras.network.SyncImmunityPacket;
+import com.dragn0007.dragnloextras.util.BaseImmunityHelper;
+import com.dragn0007.dragnloextras.util.ScrapsExtrasCommonConfig;
+import com.dragn0007.dragnloextras.util.traits.BaseTraitHelper;
+import com.dragn0007.dragnloextras.util.traits.Trait;
+import com.dragn0007.dragnloextras.util.traits.TraitConversion;
+import com.dragn0007.dragnloextras.util.traits.TraitStats;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
@@ -67,6 +72,8 @@ public abstract class AnimalCare {
     public int heartwormMedTick;
     // true while SeekFoodGoal is taking it to food (not saved). Horses leave their herd while it's on.
     public boolean seekingFood = false;
+    private int oldTrait = Trait.UNASSIGNED;
+    private boolean traitChecked = false;
 
     protected AnimalCare(Animal animal) {
         this.animal = animal;
@@ -129,7 +136,7 @@ public abstract class AnimalCare {
                 isAttackTarget(entity) && !animal.isBaby() && animal.hasEffect(SEEffects.RABIES.get())));
         // mean animals attack once their mean timer is up
         goals.addGoal(1, new NearestAttackableTargetGoal<>(animal, LivingEntity.class, 10, true, false, entity ->
-                isAttackTarget(entity) && !animal.isBaby() && animal.hasEffect(SEEffects.MEAN.get()) && beMeanTick >= beMeanTargetTick));
+                isAttackTarget(entity) && !animal.isBaby() && TraitStats.trait(animal) == 12 && beMeanTick >= beMeanTargetTick));
     }
 
     protected Goal createSleepGoal() {
@@ -158,14 +165,20 @@ public abstract class AnimalCare {
             }
         }
 
-        TraitCapabilityInterface traitCap = animal.getCapability(SECapabilities.TRAIT_CAPABILITY).orElse(null);
-        if (ScrapsExtrasCommonConfig.TRAITS_SYSTEM.get() && animal.hasEffect(SEEffects.MEAN.get()) && traitCap != null && traitCap.getTrait() == 12) {
+        if (!animal.level().isClientSide && !traitChecked) {
+            traitChecked = true;
+            TraitConversion.check(animal, oldTrait, traitsByBreed());
+        }
+        int trait = TraitStats.trait(animal);
+        TraitStats.tickBehaviour(animal, trait);
+        if (ScrapsExtrasCommonConfig.TRAITS_SYSTEM.get() && trait == 12) {
             beMeanTick++;
             if (beMeanTick >= beMeanTargetTick) {
                 beMeanTick = 0;
             }
         }
     }
+
 
     // a herd leader stays awake while the herd sleeps (horses)
     protected boolean isRestingAsLeader() {
@@ -465,6 +478,7 @@ public abstract class AnimalCare {
         if (tag.contains("SickTick")) sickTick = tag.getInt("SickTick");
         if (tag.contains("HeartwormMedTick")) heartwormMedTick = tag.getInt("HeartwormMedTick");
         if (tag.contains("Hungry")) hungry = tag.getBoolean("Hungry");
+        oldTrait = TraitConversion.oldTrait(tag);
         if (hungry) hungryTick = safeFeedTick();
     }
 
@@ -474,6 +488,8 @@ public abstract class AnimalCare {
     public void onSpawn() {
         CompoundTag nbt = animal.getPersistentData();
         if (!nbt.getBoolean("loextras_initialized")) {
+            BaseTraitHelper.setBaseTrait(animal, traitsByBreed());
+            animal.setHealth(animal.getMaxHealth());
             if (startingImmunity() < 0) {
                 BaseImmunityHelper.setBaseImmunity(animal);
             } else {
@@ -483,7 +499,6 @@ public abstract class AnimalCare {
                     SyncImmunityPacket.syncToTracking(animal, startingImmunity());
                 }
             }
-            BaseTraitHelper.setBaseTrait(animal, traitsByBreed());
             nbt.putBoolean("loextras_initialized", true);
         }
     }
