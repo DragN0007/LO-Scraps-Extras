@@ -56,7 +56,7 @@ public final class TraitStats {
     }
 
     // up to 4 but never below (health floor)
-    public static double frailAmount(LivingEntity entity) {
+    private static double frailAmount(LivingEntity entity) {
         AttributeInstance health = entity.getAttribute(Attributes.MAX_HEALTH);
         if (health == null) return 0;
         return Math.min(HEALTH_CHANGE, Math.max(0, health.getBaseValue() - FRAIL_FLOOR));
@@ -82,7 +82,7 @@ public final class TraitStats {
             case 0 -> { // brave : heal 2 hearts every 15 sec while hurt
                 if (entity.tickCount % 300 == 0 && hurt && entity.isAlive()) entity.heal(4.0F);}
             case 7 -> { // cowardly : while hurt, 50% chance every 15 sec to throw its rider
-                if (entity.tickCount % 300 == 00 && hurt && entity.isVehicle() && random.nextDouble() <= 0.5D) entity.ejectPassengers();}
+                if (entity.tickCount % 300 == 0 && hurt && entity.isVehicle() && random.nextDouble() <= 0.5D) entity.ejectPassengers();}
             case 9 -> { // stubborn : 5% chance every minute to throw its rider
                 if (entity.tickCount % 1200 == 0 && entity.isVehicle() && random.nextDouble() <= 0.05D) entity.ejectPassengers();
             }

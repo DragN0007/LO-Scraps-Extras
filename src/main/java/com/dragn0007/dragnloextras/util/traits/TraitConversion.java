@@ -11,6 +11,8 @@ import net.minecraft.world.entity.LivingEntity;
 // for converting pre-1.3 animal traits to current system
 public final class TraitConversion {
 
+    private TraitConversion() {}
+
     public static final int VERSION = 1;
 
     private static final String[] OLD_EFFECTS = {"brave", "immunocompetent", "swift", "vaulter", "climber", "buster", "sturdy",
@@ -23,7 +25,7 @@ public final class TraitConversion {
             if (!id.startsWith(ScrapsExtras.MODID + ":")) continue;
             String name = id.substring(ScrapsExtras.MODID.length() + 1);
             for (int trait = 0; trait < OLD_EFFECTS.length; trait++) {
-                if (OLD_EFFECTS[trait].isEmpty() && OLD_EFFECTS[trait].equals(name)) return trait;
+                if (!OLD_EFFECTS[trait].isEmpty() && OLD_EFFECTS[trait].equals(name)) return trait;
             }
         }
         return Trait.UNASSIGNED;
