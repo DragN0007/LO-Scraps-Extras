@@ -27,4 +27,11 @@ public enum Trait {
     public static boolean isBad(int trait) {
         return trait == 7 || trait == 8 || trait == 9 || trait == 10 || trait == 11 || trait == 12 || trait == 15;
     }
+
+    private static final String[] NAMES = {"Brave", "Immunocompetent", "Swift", "Vaulter", "Climber", "Buster", "Sturdy",
+            "Cowardly", "Immunosuppressed", "Stubborn", "Laggard", "Frail", "Hot-Headed", "None", "Swimmer", "Sinker"};
+
+    public static String displayName(int trait) {
+        return trait >= 0 && trait < NAMES.length ? NAMES[trait] : "None";
+    }
 }

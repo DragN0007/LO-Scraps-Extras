@@ -6,9 +6,9 @@
   "compatibilityLevel": "JAVA_17",
   "mixins": [
     "AbstractOMountMixin",
-    "HorseFollowHerdLeaderGoalMixin",
     "CaribouMixin",
     "FarmGoatMixin",
+    "HorseFollowHerdLeaderGoalMixin",
     "MountLeashOffsetMixin",
     "OCamelMixin",
     "OCatMixin",

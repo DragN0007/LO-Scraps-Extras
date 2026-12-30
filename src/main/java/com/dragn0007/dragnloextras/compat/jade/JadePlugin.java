@@ -1,6 +1,5 @@
 package com.dragn0007.dragnloextras.compat.jade;
 
-import com.dragn0007.dragnlivestock.entities.util.AbstractOMount;
 import com.dragn0007.dragnloextras.blocks.custom.FeedBowlBlock;
 import com.dragn0007.dragnloextras.blocks.custom.FeedTroughBlock;
 import com.dragn0007.dragnloextras.entity.butchering.Corpse;
@@ -19,6 +18,7 @@ public class JadePlugin implements IWailaPlugin {
     public void register(IWailaCommonRegistration registration) {
         registration.registerEntityDataProvider(new MountHungerTooltip(), Animal.class);
         registration.registerEntityDataProvider(new MountDirtTooltip(), Animal.class);
+        registration.registerEntityDataProvider(new TraitTooltip(), Animal.class);
     }
 
     @Override
@@ -26,8 +26,10 @@ public class JadePlugin implements IWailaPlugin {
         registration.registerEntityComponent(new CorpseDespawnTooltip(), Corpse.class);
         registration.registerEntityComponent(new MountHungerTooltip(), Animal.class);
         registration.registerEntityComponent(new MountDirtTooltip(), Animal.class);
+        registration.registerEntityComponent(new TraitTooltip(), Animal.class);
 //        registration.registerEntityComponent(new HorsePregnancyTooltip(), OHorse.class);
         registration.registerBlockComponent(new TroughTooltipProvider(), FeedTroughBlock.class);
         registration.registerBlockComponent(new BowlTooltipProvider(), FeedBowlBlock.class);
+
     }
 }

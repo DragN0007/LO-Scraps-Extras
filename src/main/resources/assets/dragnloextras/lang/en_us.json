@@ -226,5 +226,6 @@
   "tooltip.dragnloextras.untreatable.tooltip": "This ailment is / has become untreatable.",
 
   "config.jade.plugin_dragnloextras.mount_hunger": "Animal Hunger",
-  "config.jade.plugin_dragnloextras.mount_dirt": "Animal Dirtiness"
+  "config.jade.plugin_dragnloextras.mount_dirt": "Animal Dirtiness",
+  "config.jade.plugin_dragnloextras.trait": "Animal Trait"
 }
