@@ -64,6 +64,10 @@ public abstract class CaribouMixin extends AbstractOMount implements IHungerHold
 
     @Unique public void setSickChanceMod(int sickChanceMod) {scrapsExtras$care().becomeSickChanceMod = sickChanceMod;}
     @Unique public void setSickChance(int sickChance) {scrapsExtras$care().becomeSickChance = sickChance;}
+    @Unique public boolean isHungry() {return scrapsExtras$care().hungry;}
+    @Unique public void setHungry(boolean hungry) {scrapsExtras$care().hungry = hungry;}
+    @Unique public int livestockOverhaulScraps$hungryTick() {return scrapsExtras$care().hungryTick;}
+    @Unique public void setHungerTick(int hungryTick) {scrapsExtras$care().hungryTick = hungryTick;}
 
     public CaribouMixin(EntityType<? extends CaribouMixin> entityType, Level level) {
         super(entityType, level);
