@@ -75,7 +75,7 @@ public class CowCorpseRender extends GeoEntityRenderer<CowCorpse> {
             if (tail.isPresent()) {tail.ifPresent(b -> b.setHidden(atCullDistance));}
             if (crest.isPresent()) {crest.ifPresent(b -> b.setHidden(true));}
             if (hump.isPresent()) {hump.ifPresent(b -> b.setHidden(true));}
-            if (tail.isPresent()) {tail.ifPresent(b -> b.setHidden(true));}
+            if (tail.isPresent()) {tail.ifPresent(b -> b.setHidden(atCullDistance));}
             if (body_fluff.isPresent()) {body_fluff.ifPresent(b -> b.setHidden(true));}
             if (neck_fluff.isPresent()) {neck_fluff.ifPresent(b -> b.setHidden(true));}
             if (head_fluff.isPresent()) {head_fluff.ifPresent(b -> b.setHidden(true));}
