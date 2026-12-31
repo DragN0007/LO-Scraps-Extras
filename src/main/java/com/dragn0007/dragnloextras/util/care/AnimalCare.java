@@ -216,7 +216,7 @@ public abstract class AnimalCare {
         }
 
         rollAilments();
-        if (sickCheckDue()) {
+        if (sickTick >= SICK_PERIOD) {
             sickTick = 0;
         }
         tickConditions();
